@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Sperre: siden kan ikke hente fra eller sende til andre nettsteder -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';form-action 'none';base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10211f">
+<title>Tidselven</title>
+<style>
+:root{color-scheme:dark;--dark:#10211f;--ink:#f6ead9;--sun:#ffd36b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--dark);color:var(--ink);font:500 17px/1.4 system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#open{position:fixed;inset:0;width:100%;height:100%;padding:0;border:0;background:none;display:block}
+canvas{width:100%;height:100%;display:block}
+#hint{position:fixed;top:12px;right:12px;margin:0;padding:8px 14px;border-radius:6px;background:var(--ink);color:var(--dark);font-size:15px;pointer-events:none;transition:opacity .6s}
+#hint.off{opacity:0}
+</style>
+<button id="open" aria-label="Åpne avtaler og innstillinger"><canvas id="c"></canvas></button>
+<p id="hint">Trykk for innstillinger</p>
+<style>
+#panel{position:fixed;inset:auto 0 0;max-height:62%;overflow-y:auto;background:#f6ead9;color:#10211f;padding:16px;border-radius:14px 14px 0 0;color-scheme:light}
+#panel>*{max-width:640px;margin-inline:auto}
+#panel header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:26px;line-height:1.1;margin:0}
+#panel button{font:inherit;min-height:44px;padding:8px 14px;border:2px solid #10211f;border-radius:6px;background:none;color:inherit}
+#panel #close,#panel [aria-pressed=true]{background:#10211f;color:#f6ead9}
+h2{font-size:22px;line-height:1.1;margin-block:20px 0}#cs{margin-block:8px 0}
+#cal{list-style:none;padding:0;margin-block:8px}#cal li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid #cdbfa9;overflow-wrap:anywhere}
+.set,#kals div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;border-top:1px solid #cdbfa9}
+#panel h2+.set{margin-top:8px}.set select{font:inherit;min-height:44px;color:#10211f;background:#fff;border:2px solid #b9ab97;border-radius:6px;padding:0 8px}
+#panel input[type=checkbox]{width:26px;height:26px}#kals i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px;border:1px solid #10211f}#wipe{margin-top:12px}
+#list{list-style:none;padding:0;margin-block:12px}
+#list li{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+#panel input{font:inherit;width:100%;height:44px;margin:0;accent-color:#c4512f}
+#panel #t{display:block;max-width:640px;margin:0 auto}
+#list input{border:2px solid #b9ab97;border-radius:6px;background:#fff;color:#10211f;padding:0 10px;-webkit-appearance:none;appearance:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}label{display:block}
+small{display:block;font-size:14px}
+</style>
+<section id="panel" hidden aria-label="Innstillinger">
+<header><h1>Avtaler</h1><button id="close">Ferdig</button></header>
+<p id="cs" role="status"></p>
+<ul id="cal"></ul>
+<div id="kals"></div>
+<h2>Egne avtaler hver dag</h2>
+<ul id="list"></ul>
+<div class="row"><button id="add">Legg til avtale</button></div>
+<label for="t">Se et annet tidspunkt</label><input id="t" type="range" min="0" max="1439">
+<div class="row"><button id="now">Tilbake til nå</button><button id="play" aria-pressed="false">Spill av døgnet</button></div>
+<h2>Utseende</h2>
+<div class="set"><label for="sted">Sted for soltider</label><select id="sted"></select></div>
+<div class="set"><label for="zoom">Hvor mye av elven du ser</label><select id="zoom"><option value="300">Få timer</option><option value="210">Middels</option><option value="140">Mange timer</option></select></div>
+<div class="set"><label for="natt">Demp skjermen kl. 22–07</label><input id="natt" type="checkbox"></div>
+<div class="row"><button id="wipe">Slett hentede avtaler</button></div>
+<small>Avtaler og innstillinger lagres bare på denne telefonen.</small>
+</section>
+<script>
+{
+// ---- Innstillinger: endre disse ----
+const STEDER={'København':[55.68,12.57],Oslo:[59.91,10.75],Bergen:[60.39,5.32],Stavanger:[58.97,5.73],Trondheim:[63.43,10.4],'Tromsø':[69.65,18.96],Stockholm:[59.33,18.07]};
+const FARGER=['#ffffff','#ff9f8a','#9be3a4','#c9b2ff','#ffb347','#7fd8ff'];
+const les=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},skriv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const SET={sted:'København',zoom:210,natt:false,skjul:[],...les('tidselven-valg',{})};
+if(!STEDER[SET.sted])SET.sted='København';
+const PLACE={};let PX=SET.zoom;
+const bruk=()=>{[PLACE.lat,PLACE.lon]=STEDER[SET.sted];PX=SET.zoom;skriv('tidselven-valg',SET)};
+bruk();
+// ------------------------------------
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pad=n=>String(n).padStart(2,'0'),hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(m/60|0)+':'+pad(m%60)};
+let EVENTS=[],CAL=[],own=false;
+try{const v=JSON.parse(localStorage.getItem('tidselven'));if(Array.isArray(v))own=true,EVENTS=v.filter(e=>Array.isArray(e)&&Number.isFinite(e[0])).map(e=>[e[0],String(e[1])])}catch{}
+const save=()=>{own=true;try{localStorage.setItem('tidselven',JSON.stringify(EVENTS))}catch{}};
+let offset=null,playing=false,last=0;
+
+function sun(d){ // enkel solformel, treffer innen noen få minutter
+  const r=Math.PI/180,n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
+  const b=2*Math.PI*(n-81)/365,eq=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b),dec=-23.44*r*Math.cos(2*Math.PI*(n+10)/365);
+  const x=(Math.sin(-.833*r)-Math.sin(PLACE.lat*r)*Math.sin(dec))/(Math.cos(PLACE.lat*r)*Math.cos(dec));
+  const h=Math.acos(Math.max(-1,Math.min(1,x)))/r*4,noon=720-4*PLACE.lon-eq-d.getTimezoneOffset();
+  return [noon-h,noon+h];
+}
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const NIGHT=[45,76,120],GLOW=[244,127,92],DAY=[126,205,214];
+function water(m,[up,dn]){
+  m=((m%1440)+1440)%1440;
+  const e=Math.min(m-up,dn-m); // minutter inn i dagslyset
+  return e<-70?NIGHT:e<0?mix(NIGHT,GLOW,(e+70)/70):e<70?mix(GLOW,DAY,e/70):DAY;
+}
+const css=a=>`rgb(${a.map(Math.round)})`;
+const font=(s,w=700)=>g.font=`${w} ${s}px system-ui,sans-serif`;
+const text=(s,x,y,col,al='left',max=9999)=>{g.fillStyle=col;g.textAlign=al;if(max<9999&&g.measureText(s).width>max*1.25){while(s.length>1&&g.measureText(s+'…').width>max*1.15)s=s.slice(0,-1);s=s.trim()+'…'}g.fillText(s,x,y,max)};
+
+function draw(){
+  const r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(!w||!h)return;
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const V=h>w*1.22,k=Math.min(w,h)/480,L=(V?h:w)/k; // kortsiden er alltid 480
+  const d=new Date(),real=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,m=offset??real,s=sun(d);
+  const N=V?Math.min(L*.64,L-385):L*.1,anim=calm?0:performance.now()/1000;
+  const pos=t=>V?N-(t-m)/60*PX:N+(t-m)/60*PX, at=p=>V?m+(N-p)/PX*60:m+(p-N)/PX*60;
+  const mid=V?92:338,half=V?66:70,P=(a,b)=>V?[b,a]:[a,b];
+  g.setTransform(k,0,0,k,0,0);g.textBaseline='middle';
+  g.fillStyle='#10211f';g.fillRect(0,0,V?480:L,V?L:480);
+  const sh=Math.floor(real)%7-3;g.translate(sh,Math.floor(real/7)%7-3); // små flytt skåner OLED-skjermen
+  // Elven
+  const edge=(p,sg)=>{const t=at(p);return mid+sg*half+Math.sin(t/19+sg)*8+Math.sin(t/7+anim*.5+sg*2)*3};
+  const gr=g.createLinearGradient(...P(0,0),...P(L,0));
+  for(let i=0;i<=32;i++)gr.addColorStop(i/32,css(water(at(L*i/32),s)));
+  g.beginPath();
+  for(let p=-10;p<=L+10;p+=10)g.lineTo(...P(p,edge(p,-1)));
+  for(let p=L+10;p>=-10;p-=10)g.lineTo(...P(p,edge(p,1)));
+  g.fillStyle=gr;g.fill();
+  // Strømlinjer
+  g.lineCap='round';g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.3)';
+  for(let i=0;i<14;i++){
+    const len=60+i%4*25,span=L+240,dir=V?1:-1;
+    const p=(((i*197+dir*(anim*14-m*PX/60))%span)+span)%span-120,y=mid+((i*37)%100-50)/50*(half-20);
+    g.beginPath();for(let q=0;q<=len;q+=10)g.lineTo(...P(p+q,y+Math.sin((p+q)/24)*3));g.stroke();
+  }
+  // Timer i vannet
+  const t0=Math.floor(Math.min(at(0),at(L))/60)-1,t1=Math.ceil(Math.max(at(0),at(L))/60)+1;
+  font(52);
+  for(let H=t0;H<=t1;H++){
+    const p=pos(H*60),[x,y]=P(p,mid),lum=water(H*60,s)[1];
+    if(Math.abs(p-N)>44)text(pad(((H%24)+24)%24),x,y+3,lum>110?'#10211f':'#fff','center');
+  }
+  // Sol og avtaler
+  const marks=[];
+  for(const D of[-1440,0,1440]){
+    if(s[1]-s[0]>1&&s[1]-s[0]<1439)marks.push([s[0]+D,'Sol opp',1],[s[1]+D,'Sol ned',1]);
+    for(const[e,n]of EVENTS){const q=marks.find(a=>!a[2]&&a[0]===e+D);if(q)q[1]+=' + '+n;else marks.push([e+D,n,0])}
+  }
+  const day0=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+  for(const e of CAL){
+    if(e.all||SET.skjul.includes(e.kal))continue;
+    const a=e.at,t=(Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-day0)/6e4+a.getHours()*60+a.getMinutes(),q=marks.find(b=>!b[2]&&b[0]===t);
+    if(q)q[1]+=' + '+e.name;else marks.push([t,e.name,0,a,farge(e.kal)]);
+  }
+  for(const[t,n,isSun,,kf]of marks){
+    const p=pos(t);if(p<-200||p>L+200)continue;
+    const[x,y]=P(p,V?mid+half:mid+half-2);
+    g.beginPath();g.arc(x,y,isSun?19:13,0,7);g.fillStyle=isSun?'#ffd36b':kf||'#fff';g.fill();g.lineWidth=6;g.strokeStyle='#10211f';g.stroke();
+    if(V){
+      if(p>N-330)continue; // plass til de store sifrene
+      font(44);text(n,x+36,y-18,'#f6ead9','left',270);font(36,500);text(hm(t),x+36,y+24,isSun?'#ffd36b':'#b9c8c0');
+    }else{font(34,500);text(n+' '+hm(t),x+(isSun?28:22),448,isSun?'#ffd36b':'#f6ead9')}
+  }
+  // Nå
+  g.lineWidth=10;g.strokeStyle='#fff';g.beginPath();g.moveTo(...P(N,V?8:24));g.lineTo(...P(N,V?470:mid+half+14));g.stroke();
+  const[hh,mm]=hm(Math.floor(m)).split(':');
+  const nx=marks.filter(a=>!a[2]&&a[0]>m).sort((a,b)=>a[0]-b[0])[0],left=nx?Math.ceil(nx[0]-m):0;
+  const om=left>=1440&&nx[3]?when(nx[3]):'om '+(left>=60?(left/60|0)+' t ':'')+(left%60||left<60?left%60+' min':'');
+  if(V){
+    font(262);text(hh,322,N-118,'#fff','center',284);text(mm,322,N+136,'#fff','center',284);
+    font(46);if(nx){text(nx[1],186,N+290,'#f6ead9','left',284);font(38,500);text(om.trim(),186,N+338,'#b9c8c0','left',284)};
+  }else{
+    font(270);const T=hh+':'+mm;font(Math.min(270,270*(L-N-56)/g.measureText(T).width));text(T,N+26,136,'#fff');
+    const x=N+26+g.measureText(T).width+60;
+    if(nx&&L-x>170){font(60);text(nx[1],x,102,'#f6ead9','left',L-x-20);font(46,500);text(om.trim(),x,166,'#b9c8c0','left',L-x-20)}
+  }
+  if(SET.natt&&(m>=1320||m<420)){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,h)}
+}
+function loop(ts){
+  const dt=Math.min(100,ts-last);
+  if(dt>=(calm&&!playing?90:33)){
+    last=ts;
+    if(playing){offset=((offset??0)+dt*.03)%1440;$('t').value=offset}
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function play(on){playing=on;if(on&&offset===null)offset=nowMin();$('play').setAttribute('aria-pressed',on);$('play').textContent=on?'Stopp':'Spill av døgnet'}
+// ---- Avtaler fra den lokale delen (snarveien) ----
+// Adresse: index.html#a=<URL-kodet tekst>, én avtale per linje: start|slutt|kalender|tittel (datoer i ISO 8601)
+const when=a=>dag(a)+' '+hm(a.getHours()*60+a.getMinutes()),dag=a=>a.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'});
+const kals=()=>[...new Set(CAL.map(e=>e.kal))].sort(),farge=k=>FARGER[kals().indexOf(k)%FARGER.length];
+let hentet=0;
+function tolk(tekst){
+  const dato=x=>new Date(x.trim().replace(/ (\d\d:?\d\d)$/,'+$1').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
+  return tekst.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const[a,b='',k='',...t]=l.split('|'),at=dato(a),e=dato(b),end=isNaN(e)?+at:+e;
+    return{at,end,all:at.getHours()+at.getMinutes()===0&&end-at>=86340000-6e5,kal:k.trim()||'Kalender',name:t.join('|').trim()||'Opptatt'};
+  }).filter(e=>!isNaN(e.at)).sort((a,b)=>a.at-b.at);
+}
+function status(){
+  const d=new Date(hentet),gammel=Date.now()-hentet>2*864e5;
+  $('cs').textContent=!hentet?'Ingen avtaler er hentet ennå. Kjør snarveien «Tidselven».':(CAL.length?'':'Kalenderen er tom. ')+'Hentet '+when(d)+(gammel?'. Kjør snarveien igjen for å oppdatere.':'.');
+}
+function lagret(){const v=les('tidselven-avtaler',null);if(v&&Array.isArray(v.liste)){hentet=v.hentet;CAL=v.liste.map(e=>({...e,at:new Date(e.at)}))}}
+function mottak(){
+  if(!location.hash.startsWith('#a='))return;
+  let t=location.hash.slice(3);try{t=decodeURIComponent(t)}catch{}
+  history.replaceState(null,'',location.pathname+location.search); // fjern avtalene fra adressefeltet
+  const ny=tolk(t);
+  if(t.trim()&&!ny.length){$('hint').textContent='Kunne ikke lese avtalene. Sjekk snarveien.';return}
+  CAL=ny;hentet=Date.now();skriv('tidselven-avtaler',{hentet,liste:CAL});
+  $('hint').textContent=CAL.length===1?'1 avtale hentet':CAL.length+' avtaler hentet';showCal();
+}
+function showCal(){
+  status();
+  $('cal').replaceChildren(...CAL.filter(e=>e.end>Date.now()&&!SET.skjul.includes(e.kal)).slice(0,8).map(e=>{
+    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('strong');
+    a.textContent=e.all?dag(e.at)+', hele dagen':when(e.at);b.textContent=e.name;li.append(a,b);return li;
+  }));
+  $('kals').replaceChildren(...kals().map((k,n)=>{
+    const d=document.createElement('div'),l=document.createElement('label'),f=document.createElement('i'),c=document.createElement('input');
+    c.type='checkbox';c.id='kal'+n;l.htmlFor=c.id;c.checked=!SET.skjul.includes(k);f.style.background=farge(k);l.append(f,'Vis '+k);
+    c.onchange=()=>{SET.skjul=SET.skjul.filter(x=>x!==k);if(!c.checked)SET.skjul.push(k);bruk();showCal();$(c.id).focus()};
+    d.append(l,c);return d;
+  }));
+}
+for(const n in STEDER)$('sted').add(new Option(n,n));
+$('sted').value=SET.sted;$('zoom').value=SET.zoom;$('natt').checked=SET.natt;
+$('sted').onchange=e=>{SET.sted=e.target.value;bruk()};
+$('zoom').onchange=e=>{SET.zoom=+e.target.value;bruk()};
+$('natt').onchange=e=>{SET.natt=e.target.checked;bruk()};
+$('wipe').onclick=()=>{CAL=[];hentet=0;try{localStorage.removeItem('tidselven-avtaler')}catch{}showCal()};
+lagret();mottak();addEventListener('hashchange',mottak);
+function list(){
+  $('list').replaceChildren(...EVENTS.map((e,i)=>{
+    const li=document.createElement('li'),a=document.createElement('input'),b=document.createElement('input'),x=document.createElement('button');
+    a.type='time';a.id='tid'+i;a.value=hm(e[0]);a.ariaLabel='Tid';
+    b.id='navn'+i;b.value=e[1];b.maxLength=18;b.placeholder='Navn';b.ariaLabel='Navn';
+    x.textContent='Slett';
+    a.onchange=()=>{const[h,m]=a.value.split(':').map(Number);if(a.value){e[0]=h*60+m;save()}};
+    b.oninput=()=>{e[1]=b.value;save()};
+    x.onclick=()=>{EVENTS=EVENTS.filter(q=>q!==e);save();list()};
+    li.append(a,b,x);return li;
+  }));
+}
+// Hold skjermen våken der nettleseren tillater det
+let lock=null;
+const wake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+$('open').onclick=()=>{wake();$('hint').classList.add('off');const p=$('panel');p.hidden=!p.hidden;if(!p.hidden){list();showCal();$('t').value=offset??nowMin()}};
+$('close').onclick=()=>{$('panel').hidden=true};
+$('add').onclick=()=>{EVENTS=[...EVENTS,[(Math.ceil(nowMin()/60)*60+60)%1440,'']];save();list();$('navn'+(EVENTS.length-1)).focus()};
+$('t').oninput=e=>{play(false);offset=+e.target.value};
+$('now').onclick=()=>{play(false);offset=null;$('t').value=nowMin()};
+$('play').onclick=()=>play(!playing);
+setTimeout(()=>$('hint').classList.add('off'),7000);wake();
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>
