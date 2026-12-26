@@ -13,6 +13,11 @@ Avtalene sendes bak `#` i adressen. Den delen sender ikke nettleseren til GitHub
 Siden lagrer avtalene i nettleseren på telefonen og fjerner dem fra adressefeltet.
 Siden har også en sperre (CSP) mot å hente fra eller sende data til andre nettsteder.
 
+## Fyret
+
+`fyret/` er en egen klokke med en fyrvokter på et skjær. Han følger solen og klokken, og får avtalene som flaskepost.
+Den bruker de samme avtalene og det samme stedet som Tidselven, så snarveien trenger ingen endring.
+
 ### Format
 
 `index.html#a=` fulgt av URL-kodet tekst, med én avtale per linje:

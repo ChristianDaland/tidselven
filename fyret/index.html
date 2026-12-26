@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Sperre: siden kan ikke hente fra eller sende til andre nettsteder -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';form-action 'none';base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101a3a">
+<title>Fyret</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#101a3a;color:#1b2333;font:500 17px/1.4 system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #ffd36b;outline-offset:-3px}
+#open{position:fixed;inset:0;width:100%;height:100%;padding:0;border:0;background:none;display:block}
+canvas{width:100%;height:100%;display:block}
+#panel{position:fixed;inset:auto 0 0;max-height:56%;overflow-y:auto;background:#f8ecd2;padding:16px;border-radius:14px 14px 0 0}
+#panel>*{max-width:640px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:26px;line-height:1.1;margin:0}h2{font-size:20px;margin-block:18px 8px}
+#panel button{font:inherit;min-height:44px;padding:8px 14px;border:2px solid #1b2333;border-radius:6px;background:none;color:inherit}
+#close,#panel button[aria-pressed=true]{background:#1b2333!important;color:#f8ecd2!important}
+#gjor{display:flex;flex-wrap:wrap;gap:8px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-top:1px solid #d3c3a0}
+select{font:inherit;min-height:44px;color:#1b2333;background:#fff;border:2px solid #b7a681;border-radius:6px;padding:0 8px}
+input[type=checkbox]{width:26px;height:26px;accent-color:#c4412f}
+input[type=range]{display:block;width:100%;height:44px;margin:0 auto;accent-color:#c4412f}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+a{color:#1b2333}small{display:block;font-size:14px;margin-block:12px}
+</style></head><body>
+<button id="open" aria-label="Åpne innstillinger"><canvas id="c"></canvas></button>
+<section id="panel" hidden aria-label="Innstillinger">
+<header><h1>Fyret</h1><button id="close">Ferdig</button></header>
+<p id="cs"></p>
+<h2 id="gh">Hva skal han gjøre?</h2>
+<div id="gjor" role="group" aria-labelledby="gh"></div>
+<h2><label for="t">Se et annet tidspunkt</label></h2>
+<input id="t" type="range" min="0" max="1439">
+<div class="row"><button id="now">Tilbake til nå</button><button id="play" aria-pressed="false">Spill av døgnet</button></div>
+<div class="set"><label for="sted">Sted for soltider</label><select id="sted"></select></div>
+<div class="set"><label for="natt">Demp skjermen kl. 22–07</label><input id="natt" type="checkbox"></div>
+<small>Avtaler og valg deles med <a href="../">Tidselven</a> og lagres bare på denne enheten.</small>
+</section>
+<script>
+{
+const STEDER={'København':[55.68,12.57],Oslo:[59.91,10.75],Bergen:[60.39,5.32],Stavanger:[58.97,5.73],Trondheim:[63.43,10.4],'Tromsø':[69.65,18.96],Stockholm:[59.33,18.07]};
+const $=i=>document.getElementById(i),c=$('c'),hg=c.getContext('2d');let g=hg;
+const les=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},skriv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,pi=Math.PI,sin=Math.sin,cos=Math.cos;
+const pad=n=>String(n).padStart(2,'0'),kl=(a,b,x)=>Math.max(0,Math.min(1,(x-a)/(b-a))),myk=(a,b,x)=>{x=kl(a,b,x);return x*x*(3-2*x)},bl=(a,b,k)=>a+(b-a)*k;
+const slump=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+// Valg og avtaler ligger i samme lager som Tidselven
+let SET={sted:'København',natt:false,skjul:[],...les('tidselven-valg',{})};if(!STEDER[SET.sted])SET.sted='København';
+const lagre=(k,v)=>{SET[k]=v;skriv('tidselven-valg',{...les('tidselven-valg',{}),[k]:v})};
+let CAL=[],EGNE=[],hentet=0;
+function lesAvtaler(){
+  const v=les('tidselven-avtaler',null),e=les('tidselven',[]);
+  hentet=v&&Array.isArray(v.liste)?v.hentet:0;CAL=hentet?v.liste.map(e=>({...e,at:+new Date(e.at)})):[];
+  EGNE=Array.isArray(e)?e.filter(e=>Array.isArray(e)&&Number.isFinite(e[0])).map(e=>[e[0],String(e[1])]):[];
+}
+function mottak(){ // samme format som Tidselven: #a=start|slutt|kalender|tittel per linje
+  if(!location.hash.startsWith('#a='))return;
+  let t=location.hash.slice(3);try{t=decodeURIComponent(t)}catch{}
+  history.replaceState(null,'',location.pathname+location.search);
+  const dato=x=>new Date(x.trim().replace(/ (\d\d:?\d\d)$/,'+$1').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
+  const ny=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const[a,b='',k='',...n]=l.split('|'),at=dato(a),e=dato(b),end=isNaN(e)?+at:+e;
+    return{at,end,all:at.getHours()+at.getMinutes()===0&&end-at>=858e5,kal:k.trim()||'Kalender',name:n.join('|').trim()||'Opptatt'};
+  }).filter(e=>!isNaN(e.at)).sort((a,b)=>a.at-b.at);
+  if(!t.trim()||ny.length)skriv('tidselven-avtaler',{hentet:Date.now(),liste:ny});
+}
+mottak();lesAvtaler();
+addEventListener('hashchange',()=>{mottak();lesAvtaler()});addEventListener('storage',lesAvtaler);
+function neste(d,m){ // neste avtale: [minutter igjen, navn]
+  const midn=+new Date(d.getFullYear(),d.getMonth(),d.getDate()),nå=midn+m*6e4,ut=[];
+  for(const e of CAL)if(!e.all&&!SET.skjul.includes(e.kal)&&e.at>nå)ut.push([(e.at-nå)/6e4,e.name]);
+  for(const[t,n]of EGNE)ut.push([(t-m+1440)%1440||1440,n]);
+  return ut.sort((a,b)=>a[0]-b[0])[0];
+}
+function sol(d){
+  const r=pi/180,[lat,lon]=STEDER[SET.sted],n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
+  const b=2*pi*(n-81)/365,eq=9.87*sin(2*b)-7.53*cos(b)-1.5*sin(b),dec=-23.44*r*cos(2*pi*(n+10)/365);
+  const x=(sin(-.833*r)-sin(lat*r)*sin(dec))/(cos(lat*r)*cos(dec)),h=Math.acos(Math.max(-1,Math.min(1,x)))/r*4,mid=720-4*lon-eq-d.getTimezoneOffset();
+  return[mid-h,mid+h];
+}
+// ---- Tegneverktøy ----
+const STREK='#1b2333',HUD='#efb088';
+const css=(a,al=1)=>`rgba(${a.map(Math.round)},${al})`,mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const form=(farge,f,b=2.4)=>{g.beginPath();f();if(farge){g.fillStyle=farge;g.fill()}if(b){g.lineWidth=b;g.strokeStyle=STREK;g.stroke()}};
+const ell=(x,y,a,b,r=0)=>g.ellipse(x,y,a,b,r,0,2*pi);
+const linje=(farge,b,...p)=>{g.beginPath();p.forEach(q=>g.lineTo(...q));g.lineWidth=b;g.strokeStyle=farge;g.stroke()};
+const lem=(x,y,[a,b],farge,br,bøy)=>{
+  const l=Math.hypot(a-x,b-y)||1,q=[(x+a)/2-(b-y)/l*bøy,(y+b)/2+(a-x)/l*bøy];
+  for(const[f,w]of[[STREK,br+4],[farge,br]]){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(...q,a,b);g.lineWidth=w;g.strokeStyle=f;g.stroke()}
+};
+const bakke=x=>-34*Math.sqrt(Math.max(0,1-(x/128)**2)); // høyden på skjæret
+// Fyrvokteren. Føtter og hender er punkter i forhold til der han står.
+function mann(o){
+  const{x,y=bakke(x)+7,dir=1,h=21,lean=0,fl=[-6,0],fr=[6,0],hl=[-13,-h-4],hr=[13,-h-4],hx=0,hy=0,lukk=false,munn=0,rot=0}=o;
+  g.save();g.translate(x,y);g.scale(dir,1);g.rotate(rot);
+  for(const q of[fl,fr])form('#2c3550',()=>ell(q[0]+3,q[1]-1,7,3.6),2);
+  lem(-4,-h,fl,'#3f5277',6.5,3);lem(4,-h,fr,'#3f5277',6.5,-3);
+  g.translate(0,-h);g.rotate(lean);const om=([a,b])=>{b+=h;return[a*cos(-lean)-b*sin(-lean),a*sin(-lean)+b*cos(-lean)]};
+  const arm=(x,y,q,f)=>{lem(x,y,q,f,7,x<0?5:-5);form(HUD,()=>ell(q[0],q[1],3.6,3.6),1.8)};
+  arm(-9,-22,om(hl),'#d99a12');
+  form('#f6bd2b',()=>{g.moveTo(-9,-28);g.quadraticCurveTo(0,-33,9,-28);g.quadraticCurveTo(14,-14,16,5);g.quadraticCurveTo(0,10,-16,5);g.quadraticCurveTo(-14,-14,-9,-28);g.closePath()});
+  linje('#b97c0c',1.8,[4,-27],[6,7]);for(const y of[-19,-10,-1])form('#fff2c4',()=>ell(1,y,1.6,1.6),1);
+  g.save();g.translate(2+hx,-37+hy);
+  form(HUD,()=>ell(0,0,12.5,12));
+  if(lukk)linje(STREK,2,[4,-1],[6,0],[9,-1]);else form(STREK,()=>{ell(5,-2,1.6,2.2);ell(10,-2,1.4,2.1)},0);
+  form('#c9cdd3',()=>{g.moveTo(-9,4);g.quadraticCurveTo(-6,15,4,15);g.quadraticCurveTo(13,13,13,5);g.quadraticCurveTo(8,3,5,6);g.quadraticCurveTo(-2,8,-9,4);g.closePath()},2);
+  if(munn)form('#7a2430',()=>ell(8,9,2.6,munn*2.6),1.4);
+  form('#e8926a',()=>ell(12,2,4,3.2),2);
+  form('#f6bd2b',()=>{g.moveTo(-12,-5);g.quadraticCurveTo(-10,-20,1,-19);g.quadraticCurveTo(11,-18,11,-7);g.lineTo(18,-5);g.quadraticCurveTo(4,-8,-10,-2);g.lineTo(-21,7);g.quadraticCurveTo(-19,-4,-12,-5);g.closePath()});
+  g.restore();
+  arm(9,-22,om(hr),'#f6bd2b');
+  g.restore();
+}
+const gå=(t,f=9)=>({fl:[sin(t*f)*10,-Math.max(0,cos(t*f))*6],fr:[-sin(t*f)*10,-Math.max(0,-cos(t*f))*6],hl:[-sin(t*f)*11-2,-24],hr:[sin(t*f)*11+2,-24]});
+function lunde(x,y,t,dans=0,flekk=0){
+  g.save();g.translate(x,y+4-Math.abs(sin(t*6))*dans*6);g.rotate(sin(t*6)*dans*.14);
+  for(const s of[-3,4])linje('#f07f22',3,[s,-3],[s,0],[s+4,0]);
+  form('#232a38',()=>ell(0,-13,8.5,11.5));form('#fff',()=>ell(3,-11,5,8.5),0);
+  form('#232a38',()=>ell(-6,-13+(dans?-3*sin(t*12):0),3,7.5,dans?.6:.15),1.4);
+  form('#232a38',()=>ell(1,-27,7.5,7));form('#f3f4f0',()=>ell(4,-26.5,4.4,4.6),0);form(STREK,()=>ell(4.5,-28,1.3,1.5),0);
+  form('#f07f22',()=>{g.moveTo(7,-31);g.quadraticCurveTo(16,-30,16,-24);g.lineTo(7,-23);g.closePath()},1.8);linje('#ffd36b',2,[10,-30],[10,-24]);
+  if(flekk)form('#d23b2f',()=>ell(-1,-33,5,2.8),1.4);
+  g.restore();
+}
+function måke(x,y,t,dir=1,last){
+  const v=sin(t*11)*11;g.save();g.translate(x,y);g.scale(dir,1);
+  form('#fff',()=>{ell(0,0,11,5.5)},2);form('#fff',()=>ell(10,-4,5,4.6),2);form('#f2a52b',()=>{g.moveTo(14,-5);g.lineTo(21,-3);g.lineTo(14,-2);g.closePath()},1.5);form(STREK,()=>ell(11,-5,1.1,1.1),0);
+  form('#c3ccd6',()=>{g.moveTo(-5,-3);g.quadraticCurveTo(-6,-12-v,-18,-13-v*1.5);g.quadraticCurveTo(-1,-20-v,5,-3);g.closePath()},2);if(last)last(20,2);g.restore();
+}
+const vaffel=(x,y)=>{form('#e8b04e',()=>{for(let i=0;i<5;i++){const a=i*2*pi/5-pi/2;g.lineTo(x+cos(a)*8,y+sin(a)*8)}g.closePath()},2);linje('#b87b25',1.2,[x-4,y-3],[x+4,y+4]);linje('#b87b25',1.2,[x+4,y-3],[x-4,y+4]);form('#c2263f',()=>ell(x,y,2.6,2.2),0)};
+function fisk(x,y,r,farge='#6fc0d6'){g.save();g.translate(x,y);g.rotate(r);form(farge,()=>{g.moveTo(-8,0);g.lineTo(-15,-6);g.lineTo(-15,6);g.closePath();ell(0,0,10,5.5)},2);form(STREK,()=>ell(5,-1,1.2,1.2),0);g.restore()}
+const FX=-52,FT=-178; // fyrets plass og høyde
+function fyr(natt){
+  const b=bakke(FX)+10,kant=y=>bl(20,12.5,(b-y)/(b-FT-26));
+  form('#f7f4ea',()=>{g.moveTo(FX-20,b);g.lineTo(FX-12.5,FT+26);g.lineTo(FX+12.5,FT+26);g.lineTo(FX+20,b);g.quadraticCurveTo(FX,b+6,FX-20,b);g.closePath()});
+  for(const[y,h]of[[-140,24],[-92,24]])form('#d23b2f',()=>{g.moveTo(FX-kant(y),y);g.lineTo(FX+kant(y),y);g.lineTo(FX+kant(y+h),y+h);g.lineTo(FX-kant(y+h),y+h);g.closePath()},2);
+  form('#3c4a68',()=>{g.moveTo(FX-7,b+2);g.lineTo(FX-7,b-17);g.arc(FX,b-17,7,pi,0);g.lineTo(FX+7,b+2);g.closePath()},2);form('#ffd36b',()=>ell(FX+4,b-9,1.3,1.3),0);
+  for(const y of[-107,-59])form(natt>.4?'#ffd97a':'#7fb2c9',()=>g.roundRect(FX-4,y-5,8,11,4),2);
+  form(natt>.3?'#fff0a8':'#bfe4ee',()=>g.rect(FX-9,FT+5,18,17));linje(STREK,1.6,[FX,FT+5],[FX,FT+22]);
+  form('#33415f',()=>g.roundRect(FX-18,FT+21,36,6,2));for(let i=-16;i<17;i+=8)linje(STREK,1.6,[FX+i,FT+21],[FX+i,FT+13]);linje(STREK,2,[FX-17,FT+13],[FX+17,FT+13]);
+  form('#d23b2f',()=>{g.moveTo(FX-13,FT+5);g.quadraticCurveTo(FX-8,FT-10,FX,FT-10);g.quadraticCurveTo(FX+8,FT-10,FX+13,FT+5);g.closePath()});form('#33415f',()=>ell(FX,FT-12,3,3),2);
+}
+function båt(x,y,rot=0,foran){
+  g.save();g.translate(x,y);g.rotate(rot);form('#7a4a26',()=>ell(0,-13,27,4),2);if(foran)foran();
+  form('#2f7a8a',()=>{g.moveTo(-32,-17);g.quadraticCurveTo(0,-9,32,-17);g.quadraticCurveTo(27,3,16,3);g.lineTo(-16,3);g.quadraticCurveTo(-27,3,-32,-17);g.closePath()});
+  g.beginPath();g.moveTo(-29,-10);g.quadraticCurveTo(0,-3,29,-10);g.lineWidth=2.2;g.strokeStyle='#f7f4ea';g.stroke();g.restore();
+}
+function bål(x,y,t,st=1){
+  linje(STREK,9,[x-13,y],[x+11,y-5]);linje('#8a5a30',5,[x-13,y],[x+11,y-5]);linje(STREK,9,[x-11,y-5],[x+13,y]);linje('#a06a38',5,[x-11,y-5],[x+13,y]);
+  for(const[f,s]of[['#f0562c',1],['#ffa63a',.68],['#ffe78a',.38]]){const h=(34+5*sin(t*9)+4*sin(t*14.3))*s*st,b=11*s*Math.sqrt(st),v=sin(t*6)*4*s;
+    g.beginPath();g.moveTo(x-b,y-5);g.quadraticCurveTo(x-b*1.1,y-h*.5,x+v,y-5-h);g.quadraticCurveTo(x+b*1.3,y-h*.45,x+b,y-5);g.closePath();g.fillStyle=f;g.fill()}
+}
+function skip(x,y,s,lys){
+  g.save();g.translate(x,y);g.scale(s,1);
+  form('#e9e4d8',()=>g.rect(-16,-15,26,9),1.8);form('#d23b2f',()=>g.rect(-4,-24,7,9),1.8);form('#33415f',()=>{g.moveTo(-28,-6);g.lineTo(30,-6);g.lineTo(22,4);g.lineTo(-23,4);g.closePath()},1.8);
+  for(let i=0;i<4;i++)form(lys?'#ffe07a':'#7fb2c9',()=>ell(-12+i*6,-10.5,1.5,1.5),0);g.restore();
+}
+const boble=(x,y,s,st=15)=>{g.font=`800 ${st}px system-ui,sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle=STREK;g.strokeText(s,x,y);g.fillStyle='#fff';g.fillText(s,x,y)};
+// ---- Påfunnene. u = sekunder siden start, x = stedet han går til, D = varigheten ----
+const D=36;
+const GJØR={
+  fiske:{navn:'Fiske',x:100,f(u,t){
+    const napp=u>20&&u<24,opp=u>=24,vott=Math.floor(t/D)%2,tx=132,ty=opp?-78:-72+(napp?10+sin(t*30)*2:0);
+    mann({x:100,h:9,fl:[13,3],fr:[17,2],hl:[14,-24],hr:[17,-26],hx:opp?1:0,hy:opp?-1:0,munn:opp?1:0,lukk:u%4<.15});
+    linje(STREK,4.5,[112,-34],[tx,ty]);linje('#c79a55',2,[112,-34],[tx,ty]);
+    const X=tx+16,Y=opp?bl(12,-38,myk(24,25.5,u)):12+sin(t*2)*2+(napp?7:0);linje('#fff',1.2,[tx,ty],[X,Y]);
+    if(!opp)form('#d23b2f',()=>ell(X,Y,3.6,3.6),1.8);
+    else if(vott){form('#c2263f',()=>{g.moveTo(X-6,Y);g.lineTo(X+6,Y);g.lineTo(X+6,Y+8);g.lineTo(X+12,Y+6);g.lineTo(X+12,Y+12);g.lineTo(X+6,Y+15);g.quadraticCurveTo(X+6,Y+24,X,Y+24);g.quadraticCurveTo(X-6,Y+24,X-6,Y+15);g.closePath()});linje('#fff',2,[X-5,Y+4],[X+5,Y+4]);if(u<31)boble(98,-92,'Der er den, ja!',13)}
+    else{fisk(X,Y+12,-pi/2+sin(t*12)*.3);if(u<31)boble(98,-92,'Middag!',13)}
+  }},
+  vask:{navn:'Henge opp vask',x:28,f(u,t){
+    const v=sin(t*2.2)*.12,ta=u>25,bort=kl(25,31,u);linje(STREK,5,[104,bakke(104)+4],[104,-92]);linje('#a8733f',2.4,[104,bakke(104)+4],[104,-92]);
+    g.beginPath();g.moveTo(FX+15,-92);g.quadraticCurveTo(28,-78,104,-90);g.lineWidth=1.8;g.strokeStyle='#fff';g.stroke();
+    const plagg=(x,y,r,f)=>{g.save();g.translate(x,y);g.rotate(r);f();g.restore()};
+    if(u>5)plagg(-14,-87,v,()=>form('#8fc7d6',()=>{g.moveTo(-9,0);g.lineTo(9,0);g.lineTo(16,7);g.lineTo(11,12);g.lineTo(8,9);g.lineTo(8,25);g.lineTo(-8,25);g.lineTo(-8,9);g.lineTo(-11,12);g.lineTo(-16,7);g.closePath()}));
+    if(u>12)plagg(28+bort*190,-84-sin(bort*pi*.8)*60,ta?bort*5:v,()=>{form('#e8553f',()=>{g.moveTo(-8,0);g.lineTo(8,0);g.lineTo(9,30);g.lineTo(2,30);g.lineTo(0,10);g.lineTo(-2,30);g.lineTo(-9,30);g.closePath()});linje('#fff',1.6,[-7,4],[7,4])});
+    if(u>19)for(const x of[62,78])plagg(x,-86,v*1.3,()=>form('#f1c84b',()=>{g.moveTo(-3,0);g.lineTo(4,0);g.lineTo(4,12);g.lineTo(10,15);g.lineTo(9,19);g.lineTo(-3,18);g.closePath()},2));
+    const x=u<8?-14:u<15?bl(-14,28,kl(7,8.5,u)):bl(28,68,kl(14,16,u)),går=(u>7&&u<8.5)||(u>14&&u<16);
+    mann({x,dir:1,...(går?gå(t):{}),hl:ta?[-23,-64]:[-7,-64],hr:ta?[25,-68]:[8,-64+sin(t*7)*2],munn:ta?1:0});if(u>26)boble(52,-128,'Stilongsen!',14)}},
+  vafler:{navn:'Spise vafler',x:14,f(u,t){
+    const tatt=u>14,bort=kl(14,20,u);form('#8a5a30',()=>g.rect(2,bakke(14)-8,24,12));
+    mann({x:14,h:14,fl:[13,2],fr:[17,1],hl:tatt?[-14,-20]:[13,-20],hr:tatt?[25,-62+sin(t*14)*6]:[18,-30-(u%5<1.5?9:0)],munn:tatt||u%5<1.5?.9:0});
+    if(!tatt)vaffel(14+20,bakke(14)-24-(u%5<1.5?9:0));
+    if(u>9&&u<20)måke(tatt?bl(16,240,bort):bl(-210,16,myk(9,14,u)),tatt?bl(-50,-200,bort):bl(-190,-50,myk(9,14,u)),t,1,tatt?vaffel:null);
+    if(u>15&&u<23)boble(8,-118,'Tyv!',16);if(u>=25)boble(74,-52,'♥',14);lunde(74,bakke(74)+8,t,u>15&&u<20?.8:0);if(u>=25)vaffel(94,bakke(90)+2)}},
+  ferge:{navn:'Vinke til fergen',x:46,skip:u=>(u-2)/32,f(u,t){
+    mann({x:46,dir:u<18?1:-1,hl:[-13,-24],hr:u>6&&u<30?[25,-70+sin(t*9)*7]:[13,-24],munn:u>6&&u<30?.7:0,lukk:u%5<.15});if(u>13&&u<21)boble(10,-116,'Tuuut!',16);lunde(84,bakke(84)+8,t,u>13&&u<21?1:0)}},
+  male:{navn:'Male fyret',x:-16,f(u,t){
+    const s=sin(t*5);mann({x:-16,dir:-1,hl:[-12,-22],hr:[15,-48+s*9],hy:-1,lukk:u%5<.15});const y=bakke(-16)+7-48+s*9;
+    linje(STREK,5,[-31,y],[-37,y-5]);linje('#c79a55',2.4,[-31,y],[-37,y-5]);form('#d23b2f',()=>g.rect(-43,y-12,7,9),1.8);
+    form('#9aa6b5',()=>{g.moveTo(-1,-34);g.lineTo(13,-34);g.lineTo(11,-20);g.lineTo(1,-20);g.closePath()});form('#d23b2f',()=>ell(6,-34,7,2.4),1.8);
+    lunde(bl(60,22,myk(8,14,u)),bakke(30)+9,t,u>8&&u<14?.5:0,u>20);if(u>18&&u<20.5)boble(26,-78,'plopp',12);if(u>22&&u<30)boble(0,-126,'Kledelig!',13)}},
+  båt:{navn:'Fikse båten',x:88,f(u,t){const s=Math.abs(sin(t*5));mann({x:80,dir:1,h:13,lean:.25,fl:[-9,1],fr:[10,0],hl:[17,-14],hr:[15+3*s,-20-26*s]});
+    const x=80+17+3*s,y=bakke(80)+7-22-26*s;g.save();g.translate(x,y);g.rotate(1.1-s*1.2);linje(STREK,5,[0,6],[0,-12]);linje('#c79a55',2.4,[0,6],[0,-12]);form('#8b97a5',()=>g.rect(-7,-17,15,8),2);g.restore();if(s<.15)boble(112,-44,'✶',14)}},
+  kaffe:{navn:'Drikke kaffe',x:14,f(u,t){
+    const k=u%8<2?9:0,b=bakke(14);linje(STREK,6,[-10,b-32],[20,b+6]);linje(STREK,6,[24,b-10],[-6,b+7]);linje('#a8733f',3,[-10,b-32],[20,b+6]);linje('#a8733f',3,[24,b-10],[-6,b+7]);
+    mann({x:12,h:14,lean:-.3,fl:[21,2],fr:[27,1],hl:[-10,-14],hr:[16,-28-k],lukk:u%8<3});const y=b-22-k;form('#e9f1f4',()=>g.roundRect(27,y-6,10,11,2),2);linje('#2d4f8e',2,[28,y-1],[36,y-1]);
+    for(let i=0;i<2;i++){const q=(t*.5+i/2)%1;g.globalAlpha=(1-q)*.8;linje('#fff',2.4,[30+i*4+sin(t*3+i)*2,y-10-q*16],[31+i*4-sin(t*3+i)*2,y-15-q*16]);g.globalAlpha=1}lunde(72,bakke(72)+8,t);if(u>10&&u<16)boble(10,-116,'Aaah …',13)}},
+  danse:{navn:'Danse med lundefuglen',x:14,f(u,t){const s=sin(t*6);mann({x:14+s*5,dir:cos(t*1.5)>0?1:-1,y:bakke(14)+7-Math.abs(s)*6,rot:s*.09,hl:[-17,-46-s*10],hr:[17,-46+s*10],fl:[-7,s>0?-5:0],fr:[7,s>0?0:-5],munn:.7,lukk:u%6<3});lunde(46+s*4,bakke(46)+9,t,1);boble(44,-74-(u*14%30),'♪',18);boble(-12,-84-((u*14+15)%30),'♫',16)}},
+  ro:{navn:'Ro en tur',x:92,skjulBåt:true,f(u,t){
+    const ut=myk(1,14,u)-myk(20,34,u),x=108+ut*58,y=5+ut*14+sin(t*2)*1.5,ro=u<14||u>20,s=sin(t*3),dir=u<17?-1:1;
+    båt(x,y,sin(t*2)*.03,()=>mann({x:0,y:-4,h:7,dir,lean:ro?-.1+s*.16:0,fl:[8,2],fr:[11,2],hl:ro?[14+s*5,-22]:[-12,-14],hr:ro?[16+s*5,-24]:[23,-56+sin(t*8)*6],munn:ro?0:.7}));
+    linje(STREK,5.5,[x+dir*(12+s*5),y-22],[x-dir*(4+s*22),y+10-Math.max(0,-cos(t*3))*8]);linje('#c79a55',2.8,[x+dir*(12+s*5),y-22],[x-dir*(4+s*22),y+10-Math.max(0,-cos(t*3))*8]);
+    lunde(30,bakke(30)+9,t);if(!ro)boble(x-12,-72,'Ohoi!',14)}},
+  bål:{navn:'Sitte ved bålet',x:22,ild:true,f(u,t){mann({x:22,h:8,fl:[15,2],fr:[19,1],hl:[14,-18],hr:[17,-21],lukk:u%6<.2});const a=[37,-52],b=[62,-62];linje(STREK,4,a,b);linje('#a06a38',1.8,a,b);fisk(64,-62,sin(t*2)*.1,u>20?'#a8693a':'#6fc0d6')}},
+  trekkspill:{navn:'Spille trekkspill',x:18,ild:true,f(u,t){
+    const b=bakke(18),q=(sin(t*2.6)+1)*6,s=[[],[]];mann({x:18,h:8,fl:[15,2],fr:[19,1],hl:[5,-22],hr:[23+q,-23],munn:u%5<3?.7:0,lukk:u%5<3});
+    for(let i=0;i<=8;i++){const x=24+i*(7+q)/8;s[0].push([x,b-25-(i%2)*4]);s[1].unshift([x,b-6+(i%2)*3])}form('#c2263f',()=>[...s[0],...s[1]].forEach(a=>g.lineTo(...a)),1.8);
+    form('#33415f',()=>g.roundRect(17,b-28,8,24,2),2);form('#33415f',()=>g.roundRect(30+q,b-28,8,24,2),2);for(let i=0;i<4;i++)form('#fff',()=>ell(34+q,b-24+i*5,1.3,1.3),0);
+    boble(44+sin(u*2)*5,-78-(u*12%36),'♪',17);boble(4+sin(u*2+2)*5,-88-((u*12+18)%36),'♫',15);lunde(98,bakke(98)+8,t,.7)}},
+  stjerner:{navn:'Se på nordlyset',x:4,ild:true,nordlys:u=>myk(0,5,u)-myk(31,36,u),stjerneskudd:true,f(u,t){mann({x:4,h:7,lean:-.45,fl:[20,2],fr:[26,1],hl:[-18,0],hr:u>12&&u<20?[24,-52]:[8,-14],hy:-1,munn:u>12&&u<15?.8:0});if(u>12&&u<18)boble(22,-82,'Å!',15)}},
+  sove:{navn:'Sove',x:FX,f(u,t){for(let i=0;i<3;i++){const s=(t*.3+i/3)%1;g.globalAlpha=sin(s*pi);boble(FX+14+s*28+sin(s*6)*4,-108-s*42,'z',11+s*13);g.globalAlpha=1}lunde(20,bakke(20)+9,0)}},
+  brev:{navn:'Lese flaskepost',x:92,f(u,t){const h=u%12<8;mann({x:92,dir:h?1:-1,hl:h?[13,-34]:[-14,-24],hr:h?[17,-34]:[25,-70+sin(t*9)*7],munn:h?0:1,lukk:u%5<.15});
+    if(h)form('#fdf6df',()=>g.rect(103,bakke(92)-46,17,20),2),linje('#7b7466',1.4,[106,bakke(92)-40],[117,bakke(92)-40]),linje('#7b7466',1.4,[106,bakke(92)-35],[117,bakke(92)-35]);else boble(80,-122,'Det er snart!',13)}}
+};
+const DAG=['fiske','vask','vafler','ferge','male','båt','kaffe','danse'],KVELD=['bål','trekkspill','stjerner','danse','fiske','ferge','stjerner'];
+let valgt=null,valgtFra=0,offset=null,playing=false,last=0,panelÅpent=false;
+function velg(nr,m,s,d,n){ // samme tidsrom gir samme påfunn
+  if(m>=1380||m<420)return'sove';
+  if(n&&n[0]<=5)return'brev';
+  let l=m>s[0]&&m<s[1]?DAG:KVELD;if(l===DAG&&d.getDay()===0)l=[...DAG.filter(x=>x!=='vask'&&x!=='båt'),'ro','ro'];
+  const v=i=>Math.floor(slump(i)*l.length);let a=v(nr);if(a===v(nr-1))a=(a+1)%l.length;return l[a];
+}
+const scene=document.createElement('canvas'),sg=scene.getContext('2d');
+function draw(){
+  const r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(!w||!h)return;
+  for(const x of[c,scene])if(x.width!==w||x.height!==h){x.width=w;x.height=h}
+  const d=new Date(),real=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,m=offset??real,s=sol(d),t=calm?Math.floor(Date.now()/1000/D)*D%1e5+13:Date.now()/1000%1e5;
+  const st=h>w,k=st?Math.min(w/400,h/560):Math.min(h/400,w/560),W=w/k,H=h/k,hor=st?H*.6:H*.58,ix=st?W/2:W*.7,iy=st?Math.min(H-70,hor+H*.17):H*.84;
+  const e=Math.min(m-s[0],s[1]-m),dag=myk(-50,50,e),gl=Math.exp(-e*e/2200),natt=1-dag,mnd=d.getMonth(),dt=d.getDate();
+  const nx=neste(d,m),nr=Math.floor(Date.now()/1000/D);
+  let akt=velg(nr,m,s,d,nx),u=calm?13:Date.now()/1000%D,før=velg(nr-1,m,s,d,nx);
+  if(valgt){u=calm?13:(Date.now()-valgtFra)/1000;if(u>D){valgt=null;visGjør();u=Date.now()/1000%D}else{før=akt;akt=valgt}}
+  const G=GJØR[akt];
+  // Himmel
+  g=hg;g.setTransform(k,0,0,k,0,0);g.lineCap=g.lineJoin='round';
+  const topp=mix(mix([13,20,54],[28,112,170],dag),[86,58,124],gl*.75),bunn=mix(mix([38,58,112],[158,218,232],dag),[255,158,98],gl*.9);
+  let gr=g.createLinearGradient(0,0,0,hor);gr.addColorStop(0,css(topp));gr.addColorStop(1,css(bunn));g.fillStyle=gr;g.fillRect(0,0,W,hor+1);
+  if(natt>.1)for(let i=0;i<90;i++){g.globalAlpha=natt*(.35+.65*slump(i+.7))*(.75+.25*sin(t*1.5+i));g.fillStyle='#fff';const z=.7+slump(i+.4)*1.1;g.beginPath();ell(slump(i+.1)*W,slump(i+.2)*hor*.96,z,z);g.fill()}g.globalAlpha=1;
+  const bue=f=>[W*(.08+.84*f),hor+14-sin(f*pi)*hor*(st?.4:.62)];
+  if(m>s[0]-15&&m<s[1]+15){const[x,y]=bue((m-s[0])/(s[1]-s[0]));gr=g.createRadialGradient(x,y,8,x,y,70);gr.addColorStop(0,'rgba(255,236,160,.75)');gr.addColorStop(1,'rgba(255,236,160,0)');g.fillStyle=gr;g.fillRect(x-70,y-70,140,140);g.fillStyle=css(mix([255,232,130],[255,170,90],gl));g.beginPath();ell(x,y,17,17);g.fill()}
+  else{const l=1440-(s[1]-s[0]),[x,y]=bue(((m-s[1]+1440)%1440)/l),fase=((Date.now()/864e5-10962.76)%29.53059)/29.53059; // månefase regnet fra nymåne 6. januar 2000
+    g.save();g.beginPath();ell(x,y,14,14);g.clip();g.fillStyle='#2b3868';g.fillRect(x-15,y-15,30,30);g.fillStyle='#f7f0d2';g.beginPath();const v=fase<.5,b=cos(fase*2*pi)*14;
+    g.arc(x,y,14,v?-pi/2:pi/2,v?pi/2:pi*1.5);g.ellipse(x,y,Math.abs(b),14,0,v?pi/2:-pi/2,v?-pi/2:pi/2,v?b>0:b>0);g.fill();g.restore()}
+  if(G.stjerneskudd&&u>11&&u<12.4){const q=(u-11)/1.4,x=W*(.15+.5*q),y=hor*(.42+.25*q);gr=g.createLinearGradient(x-50,y-22,x,y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'#fff');linje(gr,2.6,[x-50,y-22],[x,y])}
+  for(let i=0;i<4;i++){const x=((slump(i+5)*W*1.5+t*(1.5+i*.6))%(W+180))-90,y=hor*(.42+.13*i),z=.6+.14*i;g.fillStyle=css(mix(mix([62,76,122],[255,255,255],dag),[255,196,166],gl*.7),.75);g.beginPath();ell(x,y,34*z,8*z);ell(x-12*z,y-7*z,14*z,10*z);ell(x+9*z,y-9*z,17*z,13*z);g.fill()}
+  // Nyttårsraketter
+  if((mnd===11&&dt===31&&m>=1410)||(mnd===0&&dt===1&&m<60))for(let i=0;i<4;i++){const n=Math.floor(t/2.4+i*.6),q=(t/2.4+i*.6)%1,x=W*(.1+.8*slump(n+i*9)),y=hor*(.35+.35*slump(n+i*7));g.globalAlpha=1-q;for(let j=0;j<16;j++){const a=j*pi/8,R=44*Math.sqrt(q);linje(['#ffd36b','#ff7a6b','#8fe3ff','#b8f29a'][i],2.4,[x+cos(a)*R*.7,y+sin(a)*R*.7],[x+cos(a)*R,y+sin(a)*R+8*q*q])}g.globalAlpha=1}
+  if(G.skip){const q=G.skip(u);if(q>0&&q<1){skip(bl(W+40,-40,q),hor+1,-1,natt>.5)}}
+  if(G.nordlys){const a=G.nordlys(u)*natt;if(a>.01){for(let j=0;j<2;j++)for(let i=0;i<=60;i++){const x=W*i/60,y=hor*(.5+.16*j)+sin(i*.13+t*.25+j*2)*hor*.07,l=hor*(.24+.07*sin(i*.5+t*.7+j)),q=g.createLinearGradient(0,y-l,0,y);q.addColorStop(0,'rgba(150,90,220,0)');q.addColorStop(.5,'rgba(80,220,170,.28)');q.addColorStop(1,'rgba(110,255,170,.6)');g.globalAlpha=a*(.45+.3*sin(i*.9+t*.9));g.fillStyle=q;g.fillRect(x,y-l,W/60+.6,l)}g.globalAlpha=1}}
+  // Hav
+  gr=g.createLinearGradient(0,hor,0,H);gr.addColorStop(0,css(mix(mix([36,58,112],[82,180,205],dag),[226,138,112],gl*.6)));gr.addColorStop(1,css(mix([10,22,58],[14,92,138],dag)));g.fillStyle=gr;g.fillRect(0,hor,W,H-hor);
+  for(let i=0;i<34;i++){const q=slump(i+.3),y=hor+4+(H-hor)*q*q,x=((slump(i+.9)*W+sin(t*.4+i)*9+t*2*q)%(W+60))-30,l=(7+26*q)*(.8+.2*sin(t+i));linje(`rgba(255,255,255,${.12+.2*q})`,1.2+q*1.6,[x-l,y],[x,y-1.5],[x+l,y])}
+  // Skjæret og alt på det tegnes for seg, så lyset kan farge den
+  g=sg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(k,0,0,k,ix*k,iy*k);g.lineCap=g.lineJoin='round';
+  const sk=1+sin(t*.8)*.02;
+  form('rgba(190,240,244,.55)',()=>ell(0,5,143*sk,21*sk),0);form('#77808c',()=>{[[-132,4],[-120,-14],[-96,-20],[-70,-32],[-20,-36],[40,-35],[78,-29],[104,-18],[124,-12],[134,5],[96,14],[30,19],[-50,17],[-104,12]].forEach(q=>g.lineTo(...q));g.closePath()});
+  form('#9aa3ad',()=>{[[-116,-13],[-94,-18],[-68,-30],[-20,-34],[40,-33],[76,-27],[102,-16],[70,-7],[8,-2],[-60,-6]].forEach(q=>g.lineTo(...q));g.closePath()},0);
+  for(const q of[[[-90,10],[-78,1],[-84,-6]],[[8,-1],[16,9],[10,17]],[[80,-9],[92,2],[88,11]],[[-30,-4],[-38,8]]])linje('#5b6470',2,...q);
+  for(const[x,y,a]of[[-84,-19,9],[36,-30,11],[-8,-13,12],[88,-17,7]])form('#7c9a4d',()=>ell(x,y,a,2.6),0);
+  fyr(natt);
+  if(!G.skjulBåt)båt(116,2,.05);
+  if(mnd===4&&dt===17){linje(STREK,5,[40,-28],[40,-120]);linje('#fff',2.4,[40,-28],[40,-120]);g.save();g.translate(41,-119);g.transform(1,sin(t*2)*.06,0,1,0,0);form('#ba0c2f',()=>g.rect(0,0,44,32));g.fillStyle='#fff';g.fillRect(12,1,8,30);g.fillRect(1,12,42,8);g.fillStyle='#00205b';g.fillRect(14,1,4,30);g.fillRect(1,14,42,4);g.restore()}
+  if(mnd===9&&dt===31)form('#ef7d22',()=>{ell(34,-22,13,10)}),boble(34,-18,'ᵔᴥᵔ',8);
+  const gåtid=calm||valgt||GJØR[før]===G?0:Math.min(5,Math.abs(GJØR[før].x-G.x)/38),fra=GJØR[før].x;
+  if(u<gåtid){const x=bl(fra,G.x,u/gåtid);mann({x,dir:G.x>fra?1:-1,...gå(t)})}else G.f(u<gåtid+1?Math.min(u,1):u,t);
+  // Flaskeposten driver nærmere den siste timen før en avtale
+  if(nx&&nx[0]<=60&&akt!=='brev'){const x=bl(116,ix>W*.6?W-ix-14:W/2-14,kl(5,60,nx[0])),y=24+sin(t*1.7)*3;g.save();g.translate(x,y);g.rotate(-.9+sin(t*1.3)*.15);form('#7fc79a',()=>g.roundRect(-6,-9,12,22,4),2);form('#7fc79a',()=>g.rect(-2.6,-16,5.2,8),2);form('#c79a55',()=>g.rect(-2.6,-20,5.2,5),1.6);form('#fdf6df',()=>g.rect(-2.5,-5,5,14),0);g.restore();linje('rgba(255,255,255,.7)',2,[x-13,y+9],[x,y+12],[x+13,y+9])}
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=css(mix([14,22,66],[255,120,60],gl*.8),natt*.36*(1-gl)+gl*.17);g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
+  hg.setTransform(1,0,0,1,0,0);hg.drawImage(scene,0,0);
+  // Lys tegnes til slutt, oppå mørket
+  g=hg;g.setTransform(k,0,0,k,ix*k,iy*k);
+  const glød=(x,y,R,f,a)=>{const q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,css(f,a));q.addColorStop(1,css(f,0));g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(x-R,y-R,2*R,2*R);g.globalCompositeOperation='source-over'};
+  if((G.ild||(natt>.6&&m>420&&m<1380))&&akt!=='danse'){const sth=mnd===5&&dt===23?1.8:1;bål(66,bakke(66)+12,t,sth);glød(66,-32,(120+6*sin(t*7))*sth,[255,140,50],.42*Math.max(.25,natt))}
+  // Lyskjeglen fra fyret
+  if(natt>.3){const a=t*.55,v=cos(a),l=W*1.1*v,br=10+26*Math.abs(v),y=FT+13;glød(FX,y,40+20*Math.max(0,sin(a)),[255,240,170],.7*natt);
+    for(const s of[1,-1]){const q=g.createLinearGradient(FX,0,FX+s*(l||1),0);q.addColorStop(0,`rgba(255,244,190,${.5*natt})`);q.addColorStop(1,'rgba(255,244,190,0)');g.globalCompositeOperation='lighter';g.fillStyle=q;g.beginPath();g.moveTo(FX,y-4);g.lineTo(FX+s*l,y-br);g.lineTo(FX+s*l,y+br);g.lineTo(FX,y+4);g.fill();g.globalCompositeOperation='source-over'}}
+  if(mnd===11||(mnd===0&&dt<=6)){ // julelys rundt fyret
+    for(let i=0;i<13;i++){const a=i/12,x=FX+sin(i*2.1)*bl(17,11,a),y=bl(-40,FT+32,a),f=[[255,90,80],[255,210,90],[110,220,140],[110,190,255]][i%4],på=.55+.45*sin(t*2+i*1.7);glød(x,y,13,f,.6*på*(.2+.8*natt));g.fillStyle=css(f);g.beginPath();ell(x,y,2.8,2.8);g.fill()}
+    const[x,y]=[FX,FT-8];glød(x,y-15,34,[255,220,110],.6*natt);form('#ffd84f',()=>{for(let i=0;i<10;i++){const a=-pi/2+i*pi/5,R=i%2?5:12;g.lineTo(x+cos(a)*R,y-13+sin(a)*R)}g.closePath()},2)}
+  // Klokken
+  g.setTransform(k,0,0,k,0,0);g.shadowColor='rgba(8,16,44,.45)';g.shadowBlur=10*k;g.fillStyle='#fff';g.textBaseline='alphabetic';
+  const mi=Math.floor(m),T=pad(mi/60|0)+':'+pad(mi%60),cx=st?W/2:W*.27,fs=st?Math.min(138,H*.2):Math.min(150,W*.17),cy=st?H*.045+fs*.8:H*.36;
+  g.textAlign='center';g.font=`800 ${fs}px system-ui,sans-serif`;g.fillText(T,cx,cy,st?W-32:W*.48);
+  if(nx&&nx[0]<1440){const q=Math.ceil(nx[0]),om='om '+(q>=60?(q/60|0)+' t ':'')+(q%60?q%60+' min':'');let n=nx[1];g.font='700 24px system-ui,sans-serif';const mx=st?W-60:W*.44;while(n.length>2&&g.measureText(n+'…').width>mx)n=n.slice(0,-1);if(n!==nx[1])n=n.trim()+'…';g.fillText(n,cx,cy+36);g.font='600 19px system-ui,sans-serif';g.fillText(om.trim(),cx,cy+61)}
+  g.shadowBlur=0;
+  if(SET.natt&&(m>=1320||m<420)){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,h)}
+}
+function loop(ts){
+  const dt=Math.min(100,ts-last);
+  if(dt>=(calm&&!playing?90:33)){last=ts;if(playing){offset=((offset??0)+dt*.03)%1440;$('t').value=offset}draw()}
+  requestAnimationFrame(loop);
+}
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function play(on){playing=on;if(on&&offset===null)offset=nowMin();$('play').setAttribute('aria-pressed',on);$('play').textContent=on?'Stopp':'Spill av døgnet'}
+function visGjør(){for(const b of $('gjor').children)b.setAttribute('aria-pressed',b.dataset.g===valgt)}
+for(const n in GJØR){const b=document.createElement('button');b.dataset.g=n;b.textContent=GJØR[n].navn;b.onclick=()=>{valgt=n;valgtFra=Date.now();visGjør()};$('gjor').append(b)}visGjør();
+for(const n in STEDER)$('sted').add(new Option(n,n));
+$('sted').value=SET.sted;$('natt').checked=SET.natt;
+$('sted').onchange=e=>lagre('sted',e.target.value);$('natt').onchange=e=>lagre('natt',e.target.checked);
+let lock=null;const wake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();lesAvtaler()}});
+$('open').onclick=()=>{wake();const p=$('panel');p.hidden=!p.hidden;if(!p.hidden){$('t').value=offset??nowMin();$('cs').textContent=hentet?'Flaskeposten kommer med avtalene dine. Den siste timen før en avtale driver flasken mot land.':'Ingen avtaler er hentet ennå. Kjør snarveien «Tidselven», så kommer de med flaskepost.'}};
+$('close').onclick=()=>{$('panel').hidden=true};
+$('t').oninput=e=>{play(false);offset=+e.target.value};
+$('now').onclick=()=>{play(false);offset=null;$('t').value=nowMin()};$('play').onclick=()=>play(!playing);
+wake();requestAnimationFrame(loop);
+}
+</script>
+</body></html>
