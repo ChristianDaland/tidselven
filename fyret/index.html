@@ -71,12 +71,12 @@ const slump=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 let SET={sted:'København',natt:false,skjul:[],...les('tidselven-valg',{})};if(!STEDER[SET.sted])SET.sted='København';
 const lagre=(k,v)=>{SET[k]=v;skriv('tidselven-valg',{...les('tidselven-valg',{}),[k]:v})};
 // Norsk er grunnspråket. Mangler en oversettelse, vises den norske teksten.
-const EN={ "Ferdig": "Done", "Hva skal skje nå?": "What happens now?", "Historier": "Stories", "Se et annet tidspunkt": "See another time", "Tilbake til nå": "Back to now", "Spill av døgnet": "Play the day", "Stopp": "Stop", "Sted for soltider": "Place for sun times", "Demp skjermen kl. 22–07": "Dim the screen 22–07", "Avtaler og valg lagres bare på denne enheten.": "Events and choices are stored only on this device.", "Åpne Tidselven": "Open Tidselven (Norwegian)", "Navn": "Names", "Figuren heter": "The character is called", "Vennen heter": "The friend is called", "Merkedager": "Special days", "Dato": "Date", "Hva feires?": "What is celebrated?", "Legg til": "Add", "Slett": "Delete", "I dag": "Today", "På en merkedag heises flagget, og det blir kake og ballonger.": "On a special day the flag is raised, with cake and balloons.", "Velg en dato og skriv hva som feires.": "Choose a date and write what is celebrated.", "Språk": "Language", "Omgivelser": "Surroundings", "Fyret": "The lighthouse", "Skogsvannet": "The forest lake", "Fjellhytta": "The mountain cabin", "Bybakgården": "The city backyard", "Setra": "The summer farm", "Figur": "Character", "Mann": "Man", "Dame": "Woman", "Gutt": "Boy", "Jente": "Girl", "Venn": "Friend", "Lundefugl": "Puffin", "Katt": "Cat", "Hund": "Dog", "Rev": "Fox", "Hodeplagg": "Headwear", "Sydvest": "Sou'wester", "Strikkelue": "Woolly hat", "Ingen": "None", "Klær": "Clothes", "Hår": "Hair", "Hud": "Skin", "gul": "yellow", "rød": "red", "blå": "blue", "grønn": "green", "rosa": "pink", "lilla": "purple", "grå": "grey", "blond": "blond", "brun": "brown", "svart": "black", "lys": "light", "gyllen": "golden", "mørk": "dark", "Vær": "Weather", "Som i historiene": "As in the stories", "Lokalt vær": "Local weather", "Skyet": "Cloudy", "Regn": "Rain", "Snø": "Snow", "Tåke": "Fog", "Fiske": "Go fishing", "Henge opp vask": "Hang out laundry", "Spise vafler": "Eat waffles", "Vinke til {forbi}": "Wave to {forbi}", "Male {maling}": "Paint {maling}", "Fikse båten": "Fix the boat", "Drikke kaffe": "Drink coffee", "Danse med {vennen}": "Dance with {vennen}", "Ro en tur": "Go rowing", "Sitte ved bålet": "Sit by the fire", "Spille trekkspill": "Play the accordion", "Se på nordlyset": "Watch the northern lights", "Sove": "Sleep", "Lese flaskepost": "Read a message in a bottle", "Der er den, ja!": "There it is!", "Middag!": "Dinner!", "Stilongsen!": "My long johns!", "Tyv!": "Thief!", "plopp": "plop", "Kledelig!": "Suits you!", "Aaah …": "Aaah …", "Ohoi!": "Ahoy!", "Å!": "Oh!", "Det er snart!": "It's nearly time!", "Flaskeposten kommer med avtalene dine. Den siste timen før en avtale driver flasken mot land.": "Messages in bottles bring your events. In the last hour before an event, the bottle drifts ashore.", "Ingen avtaler er hentet ennå. Kjør snarveien «Tidselven», så kommer de med flaskepost.": "No events yet. Run the “Tidselven” shortcut, and they arrive in a bottle.", "Lokalt vær er ikke hentet ennå. Snarveien kan sende det med avtalene.": "No local weather yet. The shortcut can send it with your events.", "hentet": "updated", "Kjør snarveien igjen for å oppdatere.": "Run the shortcut again to update."};
+const EN={ "Ferdig": "Done", "Hva skal skje nå?": "What happens now?", "Historier": "Stories", "Se et annet tidspunkt": "See another time", "Tilbake til nå": "Back to now", "Spill av døgnet": "Play the day", "Stopp": "Stop", "Sted for soltider": "Place for sun times", "Demp skjermen kl. 22–07": "Dim the screen 22–07", "Avtaler og valg lagres bare på denne enheten.": "Events and choices are stored only on this device.", "Åpne Tidselven": "Open Tidselven (Norwegian)", "Navn": "Names", "Figuren heter": "The character is called", "Vennen heter": "The friend is called", "Merkedager": "Special days", "Dato": "Date", "Hva feires?": "What is celebrated?", "Legg til": "Add", "Slett": "Delete", "I dag": "Today", "På en merkedag heises flagget, og det blir kake og ballonger.": "On a special day the flag is raised, with cake and balloons.", "Velg en dato og skriv hva som feires.": "Choose a date and write what is celebrated.", "Språk": "Language", "Omgivelser": "Surroundings", "Fyret": "The lighthouse", "Skogsvannet": "The forest lake", "Fjellhytta": "The mountain cabin", "Byfontenen": "The city fountain", "Dyppe føttene": "Dip the feet", "Deilig!": "Lovely!", "Setra": "The summer farm", "Figur": "Character", "Mann": "Man", "Dame": "Woman", "Gutt": "Boy", "Jente": "Girl", "Venn": "Friend", "Lundefugl": "Puffin", "Katt": "Cat", "Hund": "Dog", "Rev": "Fox", "Hodeplagg": "Headwear", "Sydvest": "Sou'wester", "Strikkelue": "Woolly hat", "Ingen": "None", "Klær": "Clothes", "Hår": "Hair", "Hud": "Skin", "gul": "yellow", "rød": "red", "blå": "blue", "grønn": "green", "rosa": "pink", "lilla": "purple", "grå": "grey", "blond": "blond", "brun": "brown", "svart": "black", "lys": "light", "gyllen": "golden", "mørk": "dark", "Vær": "Weather", "Som i historiene": "As in the stories", "Lokalt vær": "Local weather", "Skyet": "Cloudy", "Regn": "Rain", "Snø": "Snow", "Tåke": "Fog", "Fiske": "Go fishing", "Henge opp vask": "Hang out laundry", "Spise vafler": "Eat waffles", "Vinke til {forbi}": "Wave to {forbi}", "Male {maling}": "Paint {maling}", "Fikse båten": "Fix the boat", "Drikke kaffe": "Drink coffee", "Danse med {vennen}": "Dance with {vennen}", "Ro en tur": "Go rowing", "Sitte ved bålet": "Sit by the fire", "Spille trekkspill": "Play the accordion", "Se på nordlyset": "Watch the northern lights", "Sove": "Sleep", "Lese flaskepost": "Read a message in a bottle", "Der er den, ja!": "There it is!", "Middag!": "Dinner!", "Stilongsen!": "My long johns!", "Tyv!": "Thief!", "plopp": "plop", "Kledelig!": "Suits you!", "Aaah …": "Aaah …", "Ohoi!": "Ahoy!", "Å!": "Oh!", "Det er snart!": "It's nearly time!", "Flaskeposten kommer med avtalene dine. Den siste timen før en avtale driver flasken mot land.": "Messages in bottles bring your events. In the last hour before an event, the bottle drifts ashore.", "Ingen avtaler er hentet ennå. Kjør snarveien «Tidselven», så kommer de med flaskepost.": "No events yet. Run the “Tidselven” shortcut, and they arrive in a bottle.", "Lokalt vær er ikke hentet ennå. Snarveien kan sende det med avtalene.": "No local weather yet. The shortcut can send it with your events.", "hentet": "updated", "Kjør snarveien igjen for å oppdatere.": "Run the shortcut again to update."};
 const eng=()=>SET.språk==='en',L=s=>eng()?EN[s]??s:s;
 // Det som kan velges i innstillingene. Første i hver liste er standard.
 const VALG={
   språk:{navn:'Språk',valg:{no:'Norsk',en:'English'}},
-  plass:{navn:'Omgivelser',valg:{fyr:'Fyret',skog:'Skogsvannet',fjell:'Fjellhytta',seter:'Setra',by:'Bybakgården'}},
+  plass:{navn:'Omgivelser',valg:{fyr:'Fyret',skog:'Skogsvannet',fjell:'Fjellhytta',seter:'Setra',by:'Byfontenen'}},
   fig:{navn:'Figur',valg:{mann:'Mann',dame:'Dame',gutt:'Gutt',jente:'Jente'}},
   venn:{navn:'Venn',valg:{lundefugl:'Lundefugl',katt:'Katt',hund:'Hund',rev:'Rev'}},
   hatt:{navn:'Hodeplagg',valg:{sydvest:'Sydvest',lue:'Strikkelue',ingen:'Ingen'}},
@@ -92,10 +92,10 @@ const v2=(k,no,en)=>(eng()?en:no)[SET[k]];
 const ORD={
   navn:()=>NAVN('navn')||(eng()?'boss':'sjef'),
   vennen:()=>NAVN('vennenavn')||v2('venn',{lundefugl:'lundefuglen',katt:'katten',hund:'hunden',rev:'reven'},{lundefugl:'the puffin',katt:'the cat',hund:'the dog',rev:'the fox'}),
-  stedet:()=>v2('plass',{fyr:'fyret',skog:'treet',fjell:'hytta',seter:'setra',by:'huset'},{fyr:'the lighthouse',skog:'the tree',fjell:'the cabin',seter:'the farm',by:'the house'}),
-  forbi:()=>v2('plass',{fyr:'fergen',skog:'elgen',fjell:'elgen',seter:'kua',by:'kanalbåten'},{fyr:'the ferry',skog:'the moose',fjell:'the moose',seter:'the cow',by:'the canal boat'}),
-  rop:()=>v2('plass',{fyr:'Tuuut!',skog:'Brøøl!',fjell:'Brøøl!',seter:'Mø!',by:'Tuuut!'},{fyr:'Toot!',skog:'Mooaw!',fjell:'Mooaw!',seter:'Moo!',by:'Toot!'}),
-  maling:()=>v2('plass',{fyr:'fyret',skog:'fuglekassen',fjell:'hytta',seter:'setra',by:'huset'},{fyr:'the lighthouse',skog:'the birdhouse',fjell:'the cabin',seter:'the farm',by:'the house'})
+  stedet:()=>v2('plass',{fyr:'fyret',skog:'treet',fjell:'hytta',seter:'setra',by:'fontenen'},{fyr:'the lighthouse',skog:'the tree',fjell:'the cabin',seter:'the farm',by:'the fountain'}),
+  forbi:()=>v2('plass',{fyr:'fergen',skog:'elgen',fjell:'elgen',seter:'kua',by:'trikken'},{fyr:'the ferry',skog:'the moose',fjell:'the moose',seter:'the cow',by:'the tram'}),
+  rop:()=>v2('plass',{fyr:'Tuuut!',skog:'Brøøl!',fjell:'Brøøl!',seter:'Mø!',by:'Pling!'},{fyr:'Toot!',skog:'Mooaw!',fjell:'Mooaw!',seter:'Moo!',by:'Ding!'}),
+  maling:()=>v2('plass',{fyr:'fyret',skog:'fuglekassen',fjell:'hytta',seter:'setra',by:'skulpturen'},{fyr:'the lighthouse',skog:'the birdhouse',fjell:'the cabin',seter:'the farm',by:'the sculpture'})
 };
 const ord=s=>s.replace(/\{(\p{L}+)\}/gu,(a,k)=>ORD[k]?ORD[k]():a);
 let LOKALT=null;
@@ -254,7 +254,7 @@ function måke(x,y,t,dir=1,last){
 }
 const vaffel=(x,y)=>{form('#e8b04e',()=>{for(let i=0;i<5;i++){const a=i*2*pi/5-pi/2;g.lineTo(x+cos(a)*8,y+sin(a)*8)}g.closePath()},2);linje('#b87b25',1.2,[x-4,y-3],[x+4,y+4]);linje('#b87b25',1.2,[x+4,y-3],[x-4,y+4]);form('#c2263f',()=>ell(x,y,2.6,2.2),0)};
 function fisk(x,y,r,farge='#6fc0d6'){g.save();g.translate(x,y);g.rotate(r);form(farge,()=>{g.moveTo(-8,0);g.lineTo(-15,-6);g.lineTo(-15,6);g.closePath();ell(0,0,10,5.5)},2);form(STREK,()=>ell(5,-1,1.2,1.2),0);g.restore()}
-const FX=-52,FT=-178; // fyrets plass og høyde
+let FX=-52;const FT=-178; // døren og bygningens plass, og fyrets høyde. Ved fontenen er FX midt i bildet
 function fyr(natt){
   const b=bakke(FX)+10,kant=y=>bl(20,12.5,(b-y)/(b-FT-26));
   form('#f7f4ea',()=>{g.moveTo(FX-20,b);g.lineTo(FX-12.5,FT+26);g.lineTo(FX+12.5,FT+26);g.lineTo(FX+20,b);g.quadraticCurveTo(FX,b+6,FX-20,b);g.closePath()});
@@ -288,14 +288,39 @@ function hytte(natt,t,mnd){ // tømmerhytte med torvtak
   if(!h)for(let i=0;i<8;i++){const q=i/7,x=bl(-94,-12,q),y=-131+Math.abs(x+53)*1.02;linje('#4f7a34',2,[x,y-4],[x+sin(t+i)*1.5,y-11])}
   dør(b);form(natt>.4?'#ffd97a':'#a9dbe8',()=>g.rect(-81,-62,15,15),2.2);linje(STREK,1.5,[-73.5,-62],[-73.5,-47]);form(natt>.4?'#ffd97a':'#a9dbe8',()=>g.rect(-40,-62,14,15),2.2);linje(STREK,1.5,[-33,-62],[-33,-47]);
 }
-function hus(natt,t,mnd){ // smalt byhus ved kanalen
-  const b=bakke(FX)+12,h=vinter(mnd);
-  form('#8b919b',()=>g.rect(-36,-196,11,26));
-  form('#c06a4a',()=>{[[-85,b],[-85,-152],[-75,-152],[-75,-166],[-65,-166],[-65,-179],[-39,-179],[-39,-166],[-29,-166],[-29,-152],[-19,-152],[-19,b]].forEach(q=>g.lineTo(...q));g.closePath()});
-  for(let i=0;i<16;i++)linje('#a4553a',1.8,[-82+slump(i)*54,-146+i*7.4],[-75+slump(i)*54,-146+i*7.4]);
-  if(h)for(const[a,q,y]of[[-85,-75,-152],[-75,-65,-166],[-65,-39,-179],[-39,-29,-166],[-29,-19,-152]])linje('#fff',4.5,[a+1,y-1],[q-1,y-1]);
-  for(const y of[-140,-106,-72])for(const x of[-73,-52,-31])if(y!==-72||x!==FX){form((natt>.4&&slump(x+y)>.35)?'#ffd97a':'#a9dbe8',()=>g.rect(x-6,y,12,18),2.2);linje(STREK,1.4,[x,y],[x,y+18]);form('#f3e6d0',()=>g.rect(x-8,y+18,16,3.4),1.6)}
-  dør(b);linje(STREK,2,[-19,-78],[-6,-78]);form(natt>.4?'#ffe9a0':'#e8edf2',()=>ell(-6,-73,4,5),2);
+const VANN='rgba(196,238,246,.85)';
+function fontene(t,mnd){ // bassenget rundt sokkelen, tegnes under alt annet
+  const R=182,y0=14,kant=(R,r,y=y0)=>ell(FX,y,R,r);
+  form('#a39a8c',()=>{g.moveTo(FX-R,y0);g.lineTo(FX-R+5,y0+24);g.ellipse(FX,y0+24,R-5,56,0,pi,0,true);g.lineTo(FX+R,y0);g.closePath()});
+  for(let i=1;i<12;i++){const a=pi*i/12,x=FX-cos(a)*(R-2),y=y0+sin(a)*56;linje('#857c70',1.8,[x,y+3],[x,y+20])}
+  form(vinter(mnd)?'#f3f6f9':'#d3cabb',()=>kant(R,57));form('#4fa9bd',()=>kant(R-12,49));
+  g.save();g.beginPath();kant(R-13,48);g.clip();form('rgba(24,92,124,.35)',()=>ell(FX,y0-13,R-13,48),0);form('#5fbccd',()=>ell(FX,y0+6,R-22,44),0);
+  for(let i=0;i<26;i++){const x=FX-R+slump(i)*2*R+sin(t*.5+i)*6,y=y0-44+slump(i+.4)*92,l=6+slump(i+.7)*12;linje(`rgba(255,255,255,${.25+.25*sin(t*1.3+i)})`,1.8,[x-l,y],[x,y-1.5],[x+l,y])}g.restore();
+  for(const v of[-160,-118,-72,72,118,160]){ // stråler fra kanten og inn mot midten
+    const x=FX+v,y=y0-49*Math.sqrt(1-(v/170)**2)+6,x2=FX+v*.62,h=40+3*sin(t*3+v);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+x2)/2,y-h*1.6,x2,y+8);g.lineWidth=3.4;g.strokeStyle=VANN;g.stroke();
+    for(let i=0;i<4;i++){const q=(t*1.1+i/4)%1,X=(1-q)**2*x+2*q*(1-q)*(x+x2)/2+q*q*x2,Y=(1-q)**2*y+2*q*(1-q)*(y-h*1.6)+q*q*(y+8);form('#fff',()=>ell(X,Y,1.9,1.9),0)}
+    const q=(t*.9+slump(v))%1;g.beginPath();ell(x2,y+9,3+q*11,1+q*3);g.lineWidth=1.6;g.strokeStyle=`rgba(255,255,255,${1-q})`;g.stroke()}
+  const e=t*.12,ax=FX+146*cos(e),ay=y0+34*sin(e)+sin(t*2)*1; // badeanden tar runden sin
+  const and=()=>{g.save();g.translate(ax,ay);g.scale(sin(e)>0?-1:1,1);form('#ffd23d',()=>{g.moveTo(-10,-4);g.quadraticCurveTo(-13,-10,-9,-9);g.quadraticCurveTo(0,-6,4,-9);g.lineTo(9,-4);g.quadraticCurveTo(4,3,-4,2);g.quadraticCurveTo(-9,1,-10,-4);g.closePath()},2);form('#ffd23d',()=>ell(5,-12,5,4.8),2);form('#ef7d22',()=>ell(11,-11,3,1.6),1.4);form(STREK,()=>ell(6.5,-13,1,1),0);g.restore()};and();
+}
+function sokkel(mnd){ // rund steinsokkel midt i bassenget
+  const x=-14,y=-14;form('rgba(255,255,255,.4)',()=>ell(x,y+17,139,21),0);
+  form('#9c9385',()=>{g.moveTo(x-132,y);g.lineTo(x-130,y+14);g.ellipse(x,y+14,130,18,0,pi,0,true);g.lineTo(x+132,y);g.closePath()});
+  form(vinter(mnd)?'#eef3f7':'#cfc5b4',()=>ell(x,y,132,18));g.beginPath();ell(x,y,112,13.5);g.lineWidth=1.6;g.strokeStyle='#b0a593';g.stroke();
+}
+function skulptur(natt,t,mnd){ // bronsefisk som spruter vann ned i skålen
+  const b=bakke(FX)+10,B='#5d9c8a',M='#3f7a6c',L='#8cc4b0',v=vinter(mnd);
+  form('#b9ae9c',()=>g.rect(FX-29,b-5,58,8));form('#cbc1b0',()=>{g.moveTo(FX-22,b-5);g.lineTo(FX-17,-74);g.lineTo(FX+17,-74);g.lineTo(FX+22,b-5);g.closePath()});
+  dør(b-6);rute(FX,-62,natt,5);
+  for(const q of[-1,1])for(let i=0;i<3;i++){const X=FX+q*(24+i*4);g.beginPath();g.moveTo(X,-86);g.quadraticCurveTo(X+q*5,-66,X+q*4,b-2);g.lineWidth=2;g.strokeStyle=VANN;g.setLineDash([9,5]);g.lineDashOffset=-t*46-i*5;g.stroke();g.setLineDash([])}
+  form('#d8cfbf',()=>{g.moveTo(FX-38,-88);g.quadraticCurveTo(FX-28,-72,FX,-72);g.quadraticCurveTo(FX+28,-72,FX+38,-88);g.closePath()});form(v?'#f3f6f9':'#7fd0dc',()=>ell(FX,-88,38,6));
+  // halen står i skålen, kroppen svinger opp, og munnen peker mot himmelen
+  form(B,()=>{g.moveTo(FX-4,-96);g.quadraticCurveTo(FX-20,-86,FX-26,-98);g.quadraticCurveTo(FX-12,-104,FX-5,-103);g.quadraticCurveTo(FX+10,-86,FX+22,-92);g.quadraticCurveTo(FX+16,-106,FX+5,-107);g.closePath()});
+  form(B,()=>{g.moveTo(FX-5,-102);g.bezierCurveTo(FX+26,-112,FX+26,-128,FX+15,-152);g.lineTo(FX+10,-163);g.lineTo(FX+2,-158);g.lineTo(FX-5,-164);g.bezierCurveTo(FX-22,-148,FX-20,-130,FX-2,-118);g.quadraticCurveTo(FX+6,-111,FX-5,-102);g.closePath()});
+  form(M,()=>{g.moveTo(FX+18,-144);g.quadraticCurveTo(FX+34,-142,FX+33,-126);g.quadraticCurveTo(FX+26,-126,FX+21,-124);g.closePath()});form(M,()=>{g.moveTo(FX-3,-138);g.quadraticCurveTo(FX-22,-130,FX-20,-116);g.quadraticCurveTo(FX-6,-120,FX+1,-130);g.closePath()});
+  for(const[x,y]of[[8,-138],[12,-130],[6,-128],[13,-121],[8,-118]]){g.beginPath();g.arc(FX+x,y,3.4,.2,2.6);g.lineWidth=1.6;g.strokeStyle=L;g.stroke()}
+  form('#fff',()=>ell(FX-2,-150,3.6,3.8),1.8);form(STREK,()=>ell(FX-2.6,-151,1.5,1.7),0);if(v)form('#fff',()=>ell(FX+26,-143,8,3),1.6);
+  const h=22+3*sin(t*4);for(const q of[-1,-.55,.55,1]){g.beginPath();g.moveTo(FX+3,-159);g.quadraticCurveTo(FX+3+q*17,-159-h*2,FX+3+q*31,-90);g.lineWidth=2.6;g.strokeStyle=VANN;g.setLineDash([13,4]);g.lineDashOffset=-t*70+q*9;g.stroke();g.setLineDash([])}
 }
 function seter(natt,t,mnd){ // lavt tømmerhus med geit på torvtaket
   const b=bakke(FX)+12,h=vinter(mnd);
@@ -315,9 +340,9 @@ const STED={
   skog:{grunn:['#6f5638','#7fa24f','#54402a'],mose:'#5f8a3c',bygg:tre,topp:-214,lys:a=>[-100+a*96,-150-sin(a*pi)*40+sin(a*31)*9],vindu:[[FX,-88]]},
   fjell:{grunn:['#7d7f80','#a3a889','#5f6266'],mose:'#a06a8a',bygg:hytte,topp:-134,lys:a=>[-97+a*88,-131+Math.abs(-97+a*88+53)*1.02+7],vindu:[[-73,-55],[-33,-55],[-53,-100]]},
   seter:{grunn:['#7a6a4c','#8db556','#5c4e36'],mose:'#e6c84e',bygg:seter,topp:-97,sx:-92,lys:a=>[-104+a*100,-64+3*sin(a*30)],vindu:[[-78,-48],[-25,-48]]},
-  by:{grunn:['#8d6a58','#bdb4a8','#6a4c3e'],mose:'#a59b8e',bygg:hus,topp:-182,lys:a=>[-84+a*64,-150+4*sin(a*28)],vindu:[[-73,-130],[-31,-97],[-6,-73]]}
+  by:{grunn:['#9c9385','#cfc5b4','#857c70'],mose:'#a59b8e',bygg:skulptur,topp:-178,dør:-15,lys:a=>[-53+a*76,-84+9*sin(a*pi)],vindu:[[-15,-62]]}
 };
-function landskap(W,hor,bunn,dag,gl,mnd){ // bredden på den andre siden av vannet
+function landskap(W,hor,bunn,dag,gl,mnd,t,bh){ // bredden på den andre siden av vannet
   const far=(d,n,k)=>css(mix(mix(mix(n,d,dag),[190,104,88],gl*.4),bunn,k));
   if(SET.plass==='skog'){ // høy granskog i tre rekker, og en smal bredd der elgen går
     for(const[lag,h,b0,k]of[[0,150,30,.5],[1,122,36,.27],[2,88,30,.08]]){
@@ -332,11 +357,30 @@ function landskap(W,hor,bunn,dag,gl,mnd){ // bredden på den andre siden av vann
     }
     g.fillStyle=vinter(mnd)?far([232,240,246],[84,100,144],.1):far([112,146,76],[26,46,50],.1);g.beginPath();g.moveTo(-5,hor+4);for(let x=-5;x<W+16;x+=12)g.lineTo(x,hor-3-2*sin(x*.05)-1.5*sin(x*.13));g.lineTo(W+16,hor+4);g.closePath();g.fill();
   }
-  if(SET.plass==='by'){const F=[[186,96,72],[222,178,98],[120,146,160],[168,120,110],[206,196,176],[104,134,112]];
-    for(let i=0,x=-8;x<W+10;i++){const b=30+slump(i)*16,h=46+slump(i+.5)*44,y=hor+3-h,f=F[Math.floor(slump(i+7)*6)],tk=slump(i+3)>.45;
-      g.fillStyle=far(f,f.map(v=>v*.26+10),.18);g.beginPath();g.moveTo(x,hor+3);g.lineTo(x,y);if(tk)g.lineTo(x+b/2,y-15);g.lineTo(x+b,y);g.lineTo(x+b,hor+3);g.closePath();g.fill();
-      for(let v=y+8;v<hor-8;v+=14)for(let q=0;q<3;q++){const på=slump(i*13+q*3.1+v)>.45;g.fillStyle=på&&dag<.5?'rgba(255,214,120,.9)':far([232,240,244],[34,44,74],.25);g.fillRect(x+5+q*(b-10)/3,v,(b-10)/3-3,8)}x+=b}
-    g.fillStyle=far([120,110,104],[30,32,48],.1);g.fillRect(0,hor-1,W,5)}
+  if(SET.plass==='by'){ // tårn og hustak i tre rekker, butikker nærmest, og et brolagt torg
+    const F=[[196,100,74],[226,184,104],[122,150,164],[176,124,112],[212,202,182],[108,140,118],[232,150,110]],v=vinter(mnd),glas=på=>på?`rgba(255,214,120,${.95-.75*dag})`:far([222,236,242],[34,44,74],.2);
+    for(const[lag,h0,h1,b0,k]of[[0,112,54,34,.55],[1,84,40,30,.32],[2,56,30,44,.06]])for(let i=0,x=-10-lag*13;x<W+10;i++){
+      const n=i+lag*40,b=b0*(.8+.6*slump(n)),h=h0+slump(n+.5)*h1,y=hor+3-h,f=F[Math.floor(slump(n+7)*7)],type=slump(n+3);
+      g.fillStyle=far(f,f.map(q=>q*.24+10),k);g.fillRect(x,y,b+.6,h+1);g.fillStyle=far(v?[240,244,248]:[126,70,58],v?[90,104,146]:[32,26,44],k);
+      if(lag===0&&i%4===1){g.beginPath();g.moveTo(x+b*.2,y);g.lineTo(x+b/2,y-46);g.lineTo(x+b*.8,y);g.closePath();g.fill();g.fillStyle=far([250,246,232],[255,226,150],k*.6);g.beginPath();ell(x+b/2,y+13,6,6);g.fill();linje(far([60,60,70],[30,30,50],k),1.3,[x+b/2,y+9],[x+b/2,y+13],[x+b/2+3,y+14])}
+      else if(lag===0&&i%4===3){g.fillStyle=far([92,150,134],[28,58,72],k);g.beginPath();g.arc(x+b/2,y+1,b*.44,pi,0);g.fill();g.fillRect(x+b/2-1.5,y-b*.44-11,3,12)}
+      else if(type>.62){g.beginPath();g.moveTo(x-1,y+1);g.lineTo(x+b/2,y-15);g.lineTo(x+b+1,y+1);g.closePath();g.fill()}
+      else if(type>.3){g.beginPath();g.moveTo(x,y+1);g.lineTo(x+4,y-9);g.lineTo(x+b-4,y-9);g.lineTo(x+b,y+1);g.closePath();g.fill()}
+      else{g.fillRect(x-1,y-2,b+2,4);g.fillRect(x+b*.6,y-11,5,10)}
+      const ant=Math.max(2,Math.round(b/12)),st=b/ant;for(let q=y+7+(lag===0&&i%4===1?16:0);q<hor-(lag===2?24:6);q+=13)for(let a=0;a<ant;a++){g.fillStyle=glas(slump(n*13+a*3.1+q)>.5);g.fillRect(x+a*st+st*.26,q,st*.48,7.5)}
+      if(lag===2){const m=[[210,70,60],[60,130,150],[70,140,90],[230,170,60]][i%4];g.fillStyle=glas(true);g.globalAlpha=1;g.fillStyle=dag>.5?far([198,226,234],[0,0,0],.1):'rgba(255,220,140,.95)';g.fillRect(x+4,hor-13,b-8,15);
+        for(let a=0;a<6;a++){g.fillStyle=a%2?far([250,246,236],[120,124,150],.05):far(m,m.map(q=>q*.4),.05);g.fillRect(x+2+a*(b-4)/6,hor-19,(b-4)/6+.5,6)}}
+      x+=b;
+    }
+    let G=g.createLinearGradient(0,hor,0,bh);G.addColorStop(0,far(v?[214,220,228]:[190,178,160],[46,50,78],.1));G.addColorStop(1,far(v?[232,238,244]:[164,150,134],[26,30,56],0));g.fillStyle=G;g.fillRect(0,hor,W,bh-hor);
+    const fuge=far([134,122,108],[18,22,44],.1);g.globalAlpha=.45;for(let q=1;q<11;q++){const y=hor+(bh-hor)*(q/11)**1.7;linje(fuge,1.3,[0,y],[W,y])}for(let q=-16;q<=16;q++)linje(fuge,1.3,[W/2+q*16,hor+2],[W/2+q*72,bh]);g.globalAlpha=1;
+    for(const y of[hor+7,hor+10])linje(far([96,92,96],[30,32,50],.05),1.3,[0,y],[W,y]); // trikkeskinner
+    for(let i=0;i<7;i++){const d=i%2?1:-1,x=((slump(i+2)*(W+60)+d*t*(5+4*slump(i)))%(W+60)+W+60)%(W+60)-30,y=hor+17+(i%3)*4,f=F[(i*3)%7],a=sin(t*5+i)*2.6; // folk på torget
+      linje(far([50,54,74],[16,18,36],0),2,[x,y-6],[x-a,y]);linje(far([50,54,74],[16,18,36],0),2,[x,y-6],[x+a,y]);g.fillStyle=far(f,f.map(q=>q*.35),0);g.beginPath();g.roundRect(x-3,y-15,6,10,2.4);g.fill();g.fillStyle=far([226,178,144],[80,70,84],0);g.beginPath();ell(x,y-18,2.7,2.7);g.fill()}
+    for(let i=0;i<4;i++){const x=W*(.06+.293*i),y=hor+24;linje(far([44,56,60],[12,16,32],0),2.6,[x,y],[x,y-44]);
+      if(dag<.6){const q=g.createRadialGradient(x,y-47,1,x,y-47,22);q.addColorStop(0,`rgba(255,220,140,${.75*(1-dag)})`);q.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=q;g.fillRect(x-22,y-69,44,44)}
+      g.fillStyle=dag<.6?'#ffe9a8':far([238,240,236],[0,0,0],0);g.beginPath();ell(x,y-47,4,4.6);g.fill()}
+  }
   if(SET.plass==='seter')for(const[lag,h,k]of[[0,86,.5],[1,50,.25],[2,22,.05]]){
     const f=[[112,136,140],[118,162,96],[136,178,84]][lag],n=[[34,46,80],[26,48,58],[22,46,48]][lag],Y=x=>hor-h*(.62+.3*sin(x*(.011+lag*.006)+lag*2)+.12*sin(x*.037+lag));
     g.fillStyle=vinter(mnd)?far([226,234,242],[70,86,130],k):far(f,n,k);g.beginPath();g.moveTo(-5,hor+3);for(let x=-5;x<W+16;x+=8)g.lineTo(x,Y(x));g.lineTo(W+16,hor+3);g.closePath();g.fill();
@@ -372,6 +416,11 @@ function bål(x,y,t,st=1){
   for(const[f,s]of[['#f0562c',1],['#ffa63a',.68],['#ffe78a',.38]]){const h=(34+5*sin(t*9)+4*sin(t*14.3))*s*st,b=11*s*Math.sqrt(st),v=sin(t*6)*4*s;
     g.beginPath();g.moveTo(x-b,y-5);g.quadraticCurveTo(x-b*1.1,y-h*.5,x+v,y-5-h);g.quadraticCurveTo(x+b*1.3,y-h*.45,x+b,y-5);g.closePath();g.fillStyle=f;g.fill()}
 }
+function trikk(x,y,lys,t){
+  g.save();g.translate(x,y);linje(STREK,1.8,[2,-31],[-7,-39],[3,-46]);
+  for(const q of[-31,1]){form('#d23b2f',()=>g.roundRect(q,-29,30,26,4),1.8);form('#f7efdc',()=>g.rect(q+1,-13,28,4),0);for(let i=0;i<3;i++)form(lys?'#ffe07a':'#bfe4ee',()=>g.rect(q+4+i*8,-25,6,9),1.2);for(const w of[7,23])form('#33415f',()=>ell(q+w,-2,3.4,3.4),1.6)}
+  form('#ffe28a',()=>ell(-30,-8,1.8,1.8),1);g.restore();
+}
 function skip(x,y,s,lys){
   g.save();g.translate(x,y);g.scale(s,1);
   form('#e9e4d8',()=>g.rect(-16,-15,26,9),1.8);form('#d23b2f',()=>g.rect(-4,-24,7,9),1.8);form('#33415f',()=>{g.moveTo(-28,-6);g.lineTo(30,-6);g.lineTo(22,4);g.lineTo(-23,4);g.closePath()},1.8);
@@ -390,14 +439,14 @@ const GJØR={
     else if(vott){form('#c2263f',()=>{g.moveTo(X-6,Y);g.lineTo(X+6,Y);g.lineTo(X+6,Y+8);g.lineTo(X+12,Y+6);g.lineTo(X+12,Y+12);g.lineTo(X+6,Y+15);g.quadraticCurveTo(X+6,Y+24,X,Y+24);g.quadraticCurveTo(X-6,Y+24,X-6,Y+15);g.closePath()});linje('#fff',2,[X-5,Y+4],[X+5,Y+4]);if(u<31)boble(98,-92,'Der er den, ja!',13)}
     else{fisk(X,Y+12,-pi/2+sin(t*12)*.3);if(u<31)boble(98,-92,'Middag!',13)}
   }},
-  vask:{navn:'Henge opp vask',x:28,f(u,t){
+  vask:{navn:'Henge opp vask',x:28,f(u,t){const x0=Math.max(-14,FX+34);
     const v=sin(t*2.2)*.12,ta=u>25,bort=kl(25,31,u);linje(STREK,5,[104,bakke(104)+4],[104,-92]);linje('#a8733f',2.4,[104,bakke(104)+4],[104,-92]);
     g.beginPath();g.moveTo(FX+15,-92);g.quadraticCurveTo(28,-78,104,-90);g.lineWidth=1.8;g.strokeStyle='#fff';g.stroke();
     const plagg=(x,y,r,f)=>{g.save();g.translate(x,y);g.rotate(r);f();g.restore()};
-    if(u>5)plagg(-14,-87,v,()=>form('#8fc7d6',()=>{g.moveTo(-9,0);g.lineTo(9,0);g.lineTo(16,7);g.lineTo(11,12);g.lineTo(8,9);g.lineTo(8,25);g.lineTo(-8,25);g.lineTo(-8,9);g.lineTo(-11,12);g.lineTo(-16,7);g.closePath()}));
-    if(u>12)plagg(28+bort*190,-84-sin(bort*pi*.8)*60,ta?bort*5:v,()=>{form('#e8553f',()=>{g.moveTo(-8,0);g.lineTo(8,0);g.lineTo(9,30);g.lineTo(2,30);g.lineTo(0,10);g.lineTo(-2,30);g.lineTo(-9,30);g.closePath()});linje('#fff',1.6,[-7,4],[7,4])});
+    if(u>5)plagg(x0,-87,v,()=>form('#8fc7d6',()=>{g.moveTo(-9,0);g.lineTo(9,0);g.lineTo(16,7);g.lineTo(11,12);g.lineTo(8,9);g.lineTo(8,25);g.lineTo(-8,25);g.lineTo(-8,9);g.lineTo(-11,12);g.lineTo(-16,7);g.closePath()}));
+    if(u>12)plagg(x0+42+bort*190,-84-sin(bort*pi*.8)*60,ta?bort*5:v,()=>{form('#e8553f',()=>{g.moveTo(-8,0);g.lineTo(8,0);g.lineTo(9,30);g.lineTo(2,30);g.lineTo(0,10);g.lineTo(-2,30);g.lineTo(-9,30);g.closePath()});linje('#fff',1.6,[-7,4],[7,4])});
     if(u>19)for(const x of[62,78])plagg(x,-86,v*1.3,()=>form('#f1c84b',()=>{g.moveTo(-3,0);g.lineTo(4,0);g.lineTo(4,12);g.lineTo(10,15);g.lineTo(9,19);g.lineTo(-3,18);g.closePath()},2));
-    const x=u<8?-14:u<15?bl(-14,28,kl(7,8.5,u)):bl(28,68,kl(14,16,u)),går=(u>7&&u<8.5)||(u>14&&u<16);
+    const x=u<8?x0:u<15?bl(x0,34,kl(7,8.5,u)):bl(34,68,kl(14,16,u)),går=(u>7&&u<8.5)||(u>14&&u<16);
     mann({x,dir:1,...(går?gå(t):{}),hl:ta?[-23,-64]:[-7,-64],hr:ta?[25,-68]:[8,-64+sin(t*7)*2],munn:ta?1:0});if(u>26)boble(52,-128,'Stilongsen!',14)}},
   vafler:{navn:'Spise vafler',x:14,f(u,t){
     const tatt=u>14,bort=kl(14,20,u);form('#8a5a30',()=>g.rect(2,bakke(14)-8,24,12));
@@ -406,12 +455,12 @@ const GJØR={
     if(u>9&&u<20)måke(tatt?bl(16,240,bort):bl(-210,16,myk(9,14,u)),tatt?bl(-50,-200,bort):bl(-190,-50,myk(9,14,u)),t,1,tatt?vaffel:null);
     if(u>15&&u<23)boble(8,-118,'Tyv!',16);if(u>=25)boble(74,-52,'♥',14);lunde(74,bakke(74)+8,t,u>15&&u<20?.8:0);if(u>=25)vaffel(94,bakke(90)+2)}},
   ferge:{navn:'Vinke til {forbi}',x:46,skip:u=>(u-2)/32,f(u,t){
-    mann({x:46,dir:u<18?1:-1,hl:[-13,-24],hr:u>6&&u<30?[25,-70+sin(t*9)*7]:[13,-24],munn:u>6&&u<30?.7:0,lukk:u%5<.15});if(u>13&&u<21)boble(10,{fyr:-128,by:-128,skog:-104,fjell:-146,seter:-156}[SET.plass],ORD.rop(),16);lunde(84,bakke(84)+8,t,u>13&&u<21?1:0)}},
-  male:{navn:'Male {maling}',x:-16,f(u,t){
+    mann({x:46,dir:u<18?1:-1,hl:[-13,-24],hr:u>6&&u<30?[25,-70+sin(t*9)*7]:[13,-24],munn:u>6&&u<30?.7:0,lukk:u%5<.15});if(u>13&&u<21)boble(SET.plass==='by'?62:10,{fyr:-128,by:-134,skog:-104,fjell:-146,seter:-156}[SET.plass],ORD.rop(),16);lunde(84,bakke(84)+8,t,u>13&&u<21?1:0)}},
+  male:{navn:'Male {maling}',get x(){return FX+36},f(u,t){g.save();g.translate(FX+52,0);
     const s=sin(t*5);mann({grep:true,x:-16,dir:-1,hl:[-12,-22],hr:[15,-48+s*9],hy:-1,lukk:u%5<.15});const y=bakke(-16)+7-48+s*9;
     linje(STREK,5,[-31,y],[-37,y-5]);linje('#c79a55',2.4,[-31,y],[-37,y-5]);form('#d23b2f',()=>g.rect(-43,y-12,7,9),1.8);
     form('#9aa6b5',()=>{g.moveTo(-1,-34);g.lineTo(13,-34);g.lineTo(11,-20);g.lineTo(1,-20);g.closePath()});form('#d23b2f',()=>ell(6,-34,7,2.4),1.8);
-    lunde(bl(60,22,myk(8,14,u)),bakke(30)+9,t,u>8&&u<14?.5:0,u>20);if(u>18&&u<20.5)boble(26,-78,'plopp',12);if(u>22&&u<30)boble(0,-126,'Kledelig!',13)}},
+    lunde(bl(60,22,myk(8,14,u)),bakke(30)+9,t,u>8&&u<14?.5:0,u>20);if(u>18&&u<20.5)boble(26,-78,'plopp',12);if(u>22&&u<30)boble(0,-126,'Kledelig!',13);g.restore()}},
   båt:{navn:'Fikse båten',x:88,f(u,t){const s=Math.abs(sin(t*5));mann({grep:true,x:80,dir:1,h:13,lean:.25,fl:[-9,1],fr:[10,0],hl:[17,-14],hr:[15+3*s,-20-26*s]});
     const x=80+17+3*s,y=bakke(80)+7-22-26*s;g.save();g.translate(x,y);g.rotate(1.1-s*1.2);linje(STREK,5,[0,6],[0,-12]);linje('#c79a55',2.4,[0,6],[0,-12]);form('#8b97a5',()=>g.rect(-7,-17,15,8),2);g.restore();neve(80,[15+3*s,-20-26*s]);if(s<.15)boble(112,-44,'✶',14)}},
   kaffe:{navn:'Drikke kaffe',x:14,f(u,t){
@@ -420,18 +469,22 @@ const GJØR={
     for(let i=0;i<2;i++){const q=(t*.5+i/2)%1;g.globalAlpha=(1-q)*.8;linje('#fff',2.4,[30+i*4+sin(t*3+i)*2,y-10-q*16],[31+i*4-sin(t*3+i)*2,y-15-q*16]);g.globalAlpha=1}lunde(72,bakke(72)+8,t);if(u>10&&u<16)boble(10,-116,'Aaah …',13)}},
   danse:{navn:'Danse med {vennen}',x:14,f(u,t){const s=sin(t*6);mann({x:14+s*5,dir:cos(t*1.5)>0?1:-1,y:bakke(14)+7-Math.abs(s)*6,rot:s*.09,hl:[-17,-46-s*10],hr:[17,-46+s*10],fl:[-7,s>0?-5:0],fr:[7,s>0?0:-5],munn:.7,lukk:u%6<3});lunde(46+s*4,bakke(46)+9,t,1);boble(44,-74-(u*14%30),'♪',18);boble(-12,-84-((u*14+15)%30),'♫',16)}},
   ro:{navn:'Ro en tur',x:92,skjulBåt:true,f(u,t){
-    const ut=myk(1,14,u)-myk(20,34,u),x=108+ut*58,y=5+ut*14+sin(t*2)*1.5,ro=u<14||u>20,s=sin(t*3),dir=u<17?-1:1;
+    const ut=myk(1,14,u)-myk(20,34,u),x=108+ut*(SET.plass==='by'?20:58),y=5+ut*14+sin(t*2)*1.5,ro=u<14||u>20,s=sin(t*3),dir=u<17?-1:1;
     båt(x,y,sin(t*2)*.03,()=>mann({grep:ro,x:0,y:-4,h:7,dir,lean:ro?-.1+s*.16:0,fl:[8,2],fr:[11,2],hl:ro?[14+s*5,-22]:[-12,-14],hr:ro?[16+s*5,-24]:[23,-56+sin(t*8)*6],munn:ro?0:.7}));
     linje(STREK,5.5,[x+dir*(12+s*5),y-22],[x-dir*(4+s*22),y+10-Math.max(0,-cos(t*3))*8]);linje('#c79a55',2.8,[x+dir*(12+s*5),y-22],[x-dir*(4+s*22),y+10-Math.max(0,-cos(t*3))*8]);
     lunde(30,bakke(30)+9,t);if(!ro)boble(x-12,-72,'Ohoi!',14)}},
   bål:{navn:'Sitte ved bålet',x:22,ild:true,f(u,t){mann({grep:true,x:22,h:8,fl:[15,2],fr:[19,1],hl:[14,-18],hr:[17,-21],lukk:u%6<.2});const a=[37,-52],b=[62,-62];linje(STREK,4,a,b);linje('#a06a38',1.8,a,b);neve(22,[16,-22]);fisk(64,-62,sin(t*2)*.1,u>20?'#a8693a':'#6fc0d6')}},
+  dyppe:{navn:'Dyppe føttene',x:34,f(u,t){ // sitter på kanten med støvlene i vannet
+    const a=sin(t*2.4)*3,x=34,y=7,ut=[[x+13+a,y+15],[x+20-a,y+14]];mann({x,y,h:5,lean:-.12,fl:[13+a,15],fr:[20-a,14],hl:[-15,3],hr:u>14&&u<22?[24,-52+sin(t*9)*6]:[-9,4],lukk:u%7<2.2,munn:u>8&&u<13?.6:0});
+    form('rgba(150,222,232,.62)',()=>ell(x+19,y+16,19,5.5),0);for(const[X,Y]of ut)for(let i=0;i<2;i++){const q=(t*.6+i/2)%1;g.beginPath();ell(X+4,Y,7+q*16,2+q*4);g.lineWidth=1.8;g.strokeStyle=`rgba(255,255,255,${(1-q)*.8})`;g.stroke()}
+    lunde(72,bakke(72)+8,t);if(u>8&&u<14)boble(30,-84,'Deilig!',13)}},
   trekkspill:{navn:'Spille trekkspill',x:18,ild:true,f(u,t){
     const b=bakke(18),q=(sin(t*2.6)+1)*6,s=[[],[]];mann({grep:true,x:18,h:8,fl:[15,2],fr:[19,1],hl:[5,-22],hr:[23+q,-23],munn:u%5<3?.7:0,lukk:u%5<3});
     for(let i=0;i<=8;i++){const x=24+i*(7+q)/8;s[0].push([x,b-25-(i%2)*4]);s[1].unshift([x,b-6+(i%2)*3])}form('#c2263f',()=>[...s[0],...s[1]].forEach(a=>g.lineTo(...a)),1.8);
     form('#33415f',()=>g.roundRect(17,b-28,8,24,2),2);form('#33415f',()=>g.roundRect(30+q,b-28,8,24,2),2);for(let i=0;i<4;i++)form('#fff',()=>ell(34+q,b-24+i*5,1.3,1.3),0);
     boble(44+sin(u*2)*5,-78-(u*12%36),'♪',17);boble(4+sin(u*2+2)*5,-88-((u*12+18)%36),'♫',15);lunde(98,bakke(98)+8,t,.7)}},
   stjerner:{navn:'Se på nordlyset',x:4,ild:true,nordlys:u=>myk(0,5,u)-myk(31,36,u),stjerneskudd:true,f(u,t){mann({x:4,h:7,lean:-.45,fl:[20,2],fr:[26,1],hl:[-18,0],hr:u>12&&u<20?[24,-52]:[8,-14],hy:-1,munn:u>12&&u<15?.8:0});if(u>12&&u<18)boble(22,-82,'Å!',15)}},
-  sove:{navn:'Sove',x:FX,f(u,t){for(let i=0;i<3;i++){const s=(t*.3+i/3)%1;g.globalAlpha=sin(s*pi);boble(FX+14+s*28+sin(s*6)*4,-108-s*42,'z',11+s*13);g.globalAlpha=1}lunde(20,bakke(20)+9,0)}},
+  sove:{navn:'Sove',get x(){return FX},f(u,t){for(let i=0;i<3;i++){const s=(t*.3+i/3)%1;g.globalAlpha=sin(s*pi);boble(FX+14+s*28+sin(s*6)*4,-108-s*42,'z',11+s*13);g.globalAlpha=1}lunde(20,bakke(20)+9,0)}},
   brev:{navn:'Lese flaskepost',x:92,f(u,t){const h=u%12<8;mann({grep:h,x:92,dir:h?1:-1,hl:h?[13,-34]:[-14,-24],hr:h?[17,-34]:[25,-70+sin(t*9)*7],munn:h?0:1,lukk:u%5<.15});
     if(h)form('#fdf6df',()=>g.rect(103,bakke(92)-46,17,20),2),linje('#7b7466',1.4,[106,bakke(92)-40],[117,bakke(92)-40]),linje('#7b7466',1.4,[106,bakke(92)-35],[117,bakke(92)-35]),neve(92,[13,-34]);else boble(80,-122,'Det er snart!',13)}}
 };
@@ -465,7 +518,7 @@ function tilstand(K,u){ // hvor alt er etter u sekunder
   for(const s of K.steg){
     if(u<s.t0)continue;
     const p=Math.min(1,(u-s.t0)/s.d),pågår=p<1,w=s.hvem&&T[s.hvem],g=s.gjør;
-    if(g==='gå'||g==='inn'||g==='ut'){const til=g==='inn'?FX:s.til??0;w.x=bl(s.fra,til,p);if(til!==s.fra)w.dir=til>s.fra?1:-1;w.pose=pågår?'gå':'stå';w.inne=g==='inn'&&!pågår}
+    if(g==='gå'||g==='inn'||g==='ut'){const til=g==='inn'?FX:s.til??0;w.x=bl(g==='ut'?FX:s.fra,til,p);if(til!==s.fra)w.dir=til>s.fra?1:-1;w.pose=pågår?'gå':'stå';w.inne=g==='inn'&&!pågår}
     else if(g==='si'){if(pågår)T.sier.push([s.hvem,s])}
     else if(g==='vær'){if(s.type==='klart')T.styrke*=1-p;else{T.vær=s.type;T.styrke=p}}
     else if(g==='vis')T.ting[s.ting]={x:s.x,v:myk(0,1,p)};
@@ -532,6 +585,7 @@ function velg(nr,m,s,d,n){ // samme tidsrom gir samme påfunn
   if(n&&n[0]<=5)return'brev';
   const h=historie(nr,m>s[0]&&m<s[1],d.getMonth()+1);if(h)return h;
   let l=m>s[0]&&m<s[1]?DAG:KVELD;if(l===DAG&&d.getDay()===0)l=[...DAG.filter(x=>x!=='vask'&&x!=='båt'),'ro','ro'];
+  if(l!==KVELD&&(SET.plass==='by'||(d.getMonth()>4&&d.getMonth()<8)))l=[...l,'dyppe',...(SET.plass==='by'?['dyppe','dyppe']:[])];
   const v=i=>Math.floor(slump(i)*l.length);let a=v(nr);if(a===v(nr-1))a=(a+1)%l.length;return l[a];
 }
 const scene=document.createElement('canvas'),sg=scene.getContext('2d');
@@ -539,14 +593,14 @@ function draw(){
   const r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(!w||!h)return;
   for(const x of[c,scene])if(x.width!==w||x.height!==h){x.width=w;x.height=h}
   const d=new Date(),real=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,m=offset??real,s=sol(d),t=calm?Math.floor(Date.now()/1000/D)*D%1e5+13:Date.now()/1000%1e5;
-  const st=h>w,k=st?Math.min(w/400,h/560):Math.min(h/400,w/560),W=w/k,H=h/k,skog=SET.plass==='skog',hor=H*(skog?.685:st?.6:.58),ix=st?W/2:W*.7,iy=st?Math.min(H-70,H*.77):H*.84; // skogsvannet er et lite tjern
+  const st=h>w,k=st?Math.min(w/400,h/560):Math.min(h/400,w/560),W=w/k,H=h/k,skog=SET.plass==='skog',by=SET.plass==='by',hor=H*(skog?.685:st?.6:.58),ix=by?(st?W/2:Math.min(W*.7,W-196))+15:st?W/2:W*.7,iy=by?Math.min(H-100,H*.78):st?Math.min(H-70,H*.77):H*.84; // skogsvannet er et lite tjern
   const e=Math.min(m-s[0],s[1]-m),dag=myk(-50,50,e),gl=Math.exp(-e*e/2200),natt=1-dag,mnd=d.getMonth(),dt=d.getDate();
   const nx=neste(d,m),nr=Math.floor(Date.now()/1000/D);
   let akt=velg(nr,m,s,d,nx),u=calm?13:Date.now()/1000%D,før=velg(nr-1,m,s,d,nx);
   if(valgt){u=calm?13:(Date.now()-valgtFra)/1000;if(u>(GJØR[valgt].varighet||D)){valgt=null;visGjør();u=Date.now()/1000%D}else{før=akt;akt=valgt}}
   const G=GJØR[akt];if(G.hist&&!valgt&&!calm)u=Date.now()/1000%(RUNDE*D);
   const TS=G.hist?G.tilstand(u):null,manus=TS&&TS.vær!=='klart'&&TS.styrke>0,lok=SET.vær==='lokalt'&&LOKALT&&Date.now()-LOKALT.hentet<108e5?LOKALT.type:'klart',valgtVær=SET.vær==='historie'||SET.vær==='lokalt'?lok:SET.vær,
-    fast=valgtVær!=='klart'&&!(SET.vær==='lokalt'&&manus),våt=fast?1:manus?TS.styrke:0,ST=STED[SET.plass];akter=akt;
+    fast=valgtVær!=='klart'&&!(SET.vær==='lokalt'&&manus),våt=fast?1:manus?TS.styrke:0,ST=STED[SET.plass];akter=akt;FX=ST.dør??-52;
   // Himmel
   g=hg;g.setTransform(k,0,0,k,0,0);g.lineCap=g.lineJoin='round';
   const topp=mix(mix([13,20,54],[28,112,170],dag),[86,58,124],gl*.75),bunn=mix(mix([38,58,112],[158,218,232],dag),[255,158,98],gl*.9);
@@ -561,12 +615,14 @@ function draw(){
   for(let i=0;i<4;i++){const x=((slump(i+5)*W*1.5+t*(1.5+i*.6))%(W+180))-90,y=hor*(.42+.13*i),z=.6+.14*i;g.fillStyle=css(mix(mix([62,76,122],[255,255,255],dag),[255,196,166],gl*.7),.75);g.beginPath();ell(x,y,34*z,8*z);ell(x-12*z,y-7*z,14*z,10*z);ell(x+9*z,y-9*z,17*z,13*z);g.fill()}
   // Nyttårsraketter
   if((mnd===11&&dt===31&&m>=1410)||(mnd===0&&dt===1&&m<60))for(let i=0;i<4;i++){const n=Math.floor(t/2.4+i*.6),q=(t/2.4+i*.6)%1,x=W*(.1+.8*slump(n+i*9)),y=hor*(.35+.35*slump(n+i*7));g.globalAlpha=1-q;for(let j=0;j<16;j++){const a=j*pi/8,R=44*Math.sqrt(q);linje(['#ffd36b','#ff7a6b','#8fe3ff','#b8f29a'][i],2.4,[x+cos(a)*R*.7,y+sin(a)*R*.7],[x+cos(a)*R,y+sin(a)*R+8*q*q])}g.globalAlpha=1}
-  landskap(W,hor,bunn,dag,gl,mnd);
-  if(G.skip){const q=G.skip(u);if(q>0&&q<1){const X=bl(W+40,-40,q);SET.plass==='fyr'||SET.plass==='by'?skip(X,hor+(SET.plass==='by'?9:1),-1,natt>.5):(SET.plass==='seter'?ku:elg)(X,hor+(skog?2:4),t)}}
+  landskap(W,hor,bunn,dag,gl,mnd,t,H);
+  if(G.skip){const q=G.skip(u);if(q>0&&q<1){const X=bl(W+40,-40,q);SET.plass==='by'?trikk(X,hor+10,natt>.5,t):SET.plass==='fyr'?skip(X,hor+1,-1,natt>.5):(SET.plass==='seter'?ku:elg)(X,hor+(skog?2:4),t)}}
   if(G.nordlys){const a=G.nordlys(u)*natt;if(a>.01){for(let j=0;j<2;j++)for(let i=0;i<=60;i++){const x=W*i/60,y=hor*(.5+.16*j)+sin(i*.13+t*.25+j*2)*hor*.07,l=hor*(.24+.07*sin(i*.5+t*.7+j)),q=g.createLinearGradient(0,y-l,0,y);q.addColorStop(0,'rgba(150,90,220,0)');q.addColorStop(.5,'rgba(80,220,170,.28)');q.addColorStop(1,'rgba(110,255,170,.6)');g.globalAlpha=a*(.45+.3*sin(i*.9+t*.9));g.fillStyle=q;g.fillRect(x,y-l,W/60+.6,l)}g.globalAlpha=1}}
   // Hav
-  gr=g.createLinearGradient(0,hor,0,H);gr.addColorStop(0,css(mix(mix([36,58,112],SET.plass==='skog'||SET.plass==='by'?[96,164,150]:[82,180,205],dag),[226,138,112],gl*.6)));gr.addColorStop(1,css(mix([10,22,58],SET.plass==='skog'||SET.plass==='by'?[18,82,88]:[14,92,138],dag)));g.fillStyle=gr;g.fillRect(0,hor,W,H-hor);
+  if(!by){
+  gr=g.createLinearGradient(0,hor,0,H);gr.addColorStop(0,css(mix(mix([36,58,112],skog?[96,164,150]:[82,180,205],dag),[226,138,112],gl*.6)));gr.addColorStop(1,css(mix([10,22,58],skog?[18,82,88]:[14,92,138],dag)));g.fillStyle=gr;g.fillRect(0,hor,W,H-hor);
   for(let i=0;i<34;i++){const q=slump(i+.3),y=hor+4+(H-hor)*q*q,x=((slump(i+.9)*W+sin(t*.4+i)*9+t*2*q)%(W+60))-30,l=(7+26*q)*(.8+.2*sin(t+i));linje(`rgba(255,255,255,${.12+.2*q})`,1.2+q*1.6,[x-l,y],[x,y-1.5],[x+l,y])}
+  }
   if(skog){ // den nære bredden, med siv i vannkanten
     const bh=Math.max(20,Math.min(130,(H-iy-20)*.58)),Y=x=>H-bh+7*sin(x*.017+1)+3*sin(x*.06),v=vinter(mnd),f=(d,n)=>css(mix(mix(n,d,dag),[196,112,70],gl*.35));
     for(let i=0;i<W/7;i++){const x=i*7+slump(i)*6;if(slump(Math.floor(i/6)+20)<.45)continue;const l=16+slump(i+.4)*20,b=sin(t*.9+i*.4)*2,y=Y(x)+5;
@@ -577,10 +633,12 @@ function draw(){
   // Skjæret og alt på det tegnes for seg, så lyset kan farge den
   g=sg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(k,0,0,k,ix*k,iy*k);g.lineCap=g.lineJoin='round';
   const sk=1+sin(t*.8)*.02;
+  if(by){fontene(t,mnd);sokkel(mnd)}else{
   form('rgba(190,240,244,.55)',()=>ell(0,5,143*sk,21*sk),0);form(ST.grunn[0],()=>{[[-132,4],[-120,-14],[-96,-20],[-70,-32],[-20,-36],[40,-35],[78,-29],[104,-18],[124,-12],[134,5],[96,14],[30,19],[-50,17],[-104,12]].forEach(q=>g.lineTo(...q));g.closePath()});
-  form(!['fyr','by'].includes(SET.plass)&&vinter(mnd)?'#eef3f7':ST.grunn[1],()=>{[[-116,-13],[-94,-18],[-68,-30],[-20,-34],[40,-33],[76,-27],[102,-16],[70,-7],[8,-2],[-60,-6]].forEach(q=>g.lineTo(...q));g.closePath()},0);
+  form(SET.plass!=='fyr'&&vinter(mnd)?'#eef3f7':ST.grunn[1],()=>{[[-116,-13],[-94,-18],[-68,-30],[-20,-34],[40,-33],[76,-27],[102,-16],[70,-7],[8,-2],[-60,-6]].forEach(q=>g.lineTo(...q));g.closePath()},0);
   for(const q of[[[-90,10],[-78,1],[-84,-6]],[[8,-1],[16,9],[10,17]],[[80,-9],[92,2],[88,11]],[[-30,-4],[-38,8]]])linje(ST.grunn[2],2,...q);
   for(const[x,y,a]of[[-84,-19,9],[36,-30,11],[-8,-13,12],[88,-17,7]])form(ST.mose,()=>ell(x,y,a,2.6),0);
+  }
   ST.bygg(natt,t,mnd);
   if(!G.skjulBåt)båt(116,2,.05);
   const fest=DAGER.filter(q=>q.dato===pad(mnd+1)+'-'+pad(dt));
@@ -591,7 +649,7 @@ function draw(){
   const gåtid=calm||valgt||GJØR[før]===G?0:Math.min(5,Math.abs((GJØR[før].slutt??GJØR[før].x)-G.x)/38),fra=GJØR[før].slutt??GJØR[før].x;
   if(u<gåtid){if(G.hist)lunde(G.tilstand(0).lunde.x,bakke(G.tilstand(0).lunde.x)+8,t);const x=bl(fra,G.x,u/gåtid);mann({x,dir:G.x>fra?1:-1,...gå(t)})}else G.f(u<gåtid+1&&!G.hist?Math.min(u,1):u,t);
   // Flaskeposten driver nærmere den siste timen før en avtale
-  if(nx&&nx[0]<=60&&akt!=='brev'){const x=bl(116,ix>W*.6?W-ix-14:W/2-14,kl(5,60,nx[0])),y=24+sin(t*1.7)*3;g.save();g.translate(x,y);g.rotate(-.9+sin(t*1.3)*.15);form('#7fc79a',()=>g.roundRect(-6,-9,12,22,4),2);form('#7fc79a',()=>g.rect(-2.6,-16,5.2,8),2);form('#c79a55',()=>g.rect(-2.6,-20,5.2,5),1.6);form('#fdf6df',()=>g.rect(-2.5,-5,5,14),0);g.restore();linje('rgba(255,255,255,.7)',2,[x-13,y+9],[x,y+12],[x+13,y+9])}
+  if(nx&&nx[0]<=60&&akt!=='brev'){const q=kl(5,60,nx[0]),x=by?bl(116,-140,q):bl(116,ix>W*.6?W-ix-14:W/2-14,q),y=24+(by?14*sin(q*pi):0)+sin(t*1.7)*3;g.save();g.translate(x,y);g.rotate(-.9+sin(t*1.3)*.15);form('#7fc79a',()=>g.roundRect(-6,-9,12,22,4),2);form('#7fc79a',()=>g.rect(-2.6,-16,5.2,8),2);form('#c79a55',()=>g.rect(-2.6,-20,5.2,5),1.6);form('#fdf6df',()=>g.rect(-2.5,-5,5,14),0);g.restore();linje('rgba(255,255,255,.7)',2,[x-13,y+9],[x,y+12],[x+13,y+9])}
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=css(mix([14,22,66],[255,120,60],gl*.8),natt*.36*(1-gl)+gl*.17);g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
   hg.setTransform(1,0,0,1,0,0);hg.drawImage(scene,0,0);
   // Lys tegnes til slutt, oppå mørket
