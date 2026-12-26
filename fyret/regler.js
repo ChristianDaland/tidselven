@@ -4,7 +4,7 @@ const TING=['kopp','vaffel','paraply','kikkert','bok','gave','lue','vott','brev'
 const VÆR=['klart','regn','snø','tåke','vind'];
 const POSER={mann:['stå','sitte','sove','vinke','hoppe','danse','lete','grave','undre','le'],lunde:['stå','sove','hoppe','danse'],måke:[]};
 const GRENSE={mann:[-30,100],lunde:[-20,115],måke:[-60,120]},DØR=-52;
-const FELT=['hvem','gjør','til','x','tekst','sek','ting','type','samtidig'];
+const FELT=['hvem','gjør','til','x','tekst','en','sek','ting','type','samtidig'];
 const tall=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
 // Gjør manuset om til en tidslinje, og samler alle feil underveis
 function kompiler(h){
@@ -12,6 +12,7 @@ function kompiler(h){
   if(!h||typeof h!=='object')return{feil:['manuset er ikke et objekt'],steg,varighet:0,slutt:0};
   if(!/^[a-zæøå0-9-]{2,40}$/.test(h.id||''))feil.push('id må være 2–40 små bokstaver, tall eller bindestrek');
   if(typeof h.navn!=='string'||!h.navn.trim()||h.navn.length>28)feil.push('navn må være 1–28 tegn');
+  if(h.navnEn!==undefined&&(typeof h.navnEn!=='string'||!h.navnEn.trim()||h.navnEn.length>28))feil.push('navnEn må være 1–28 tegn');
   if(!['dag','kveld','alltid'].includes(h.tid))feil.push('tid må være dag, kveld eller alltid');
   if(h.måneder!==undefined&&!(Array.isArray(h.måneder)&&h.måneder.length&&h.måneder.every(m=>Number.isInteger(m)&&m>0&&m<13)))feil.push('måneder må være en liste med tall fra 1 til 12');
   const x={mann:h.mann??14,lunde:h.lunde??84,måke:null};
@@ -32,7 +33,7 @@ function kompiler(h){
     else if(g==='vis'&&!w){if(ting()){if(hos[s.ting])si(i,`${s.ting} er allerede framme`);if(!tall(s.x,-30,115))si(i,'x må være mellom -30 og 115');hos[s.ting]='bakken'}d=s.sek??.6}
     else if(g==='skjul'&&!w){if(ting()&&!hos[s.ting])si(i,`${s.ting} er ikke framme`);delete hos[s.ting];d=s.sek??.6}
     else if(g==='gå'&&w&&w!=='måke'){if(!tall(s.til,...GRENSE[w]))return si(i,`${w} kan gå mellom ${GRENSE[w].join(' og ')}`);fra=x[w];d=Math.max(.3,Math.abs(s.til-fra)/(w==='mann'?38:30));x[w]=s.til}
-    else if(g==='si'&&w){if(typeof s.tekst!=='string'||!s.tekst.trim()||s.tekst.length>32||/[<>\n]|https?:/.test(s.tekst))si(i,'tekst må være 1–32 tegn på én linje');d=s.sek??Math.max(2,1.2+String(s.tekst).length*.08)}
+    else if(g==='si'&&w){for(const f of['tekst','en']){const q=s[f];if(f==='en'&&q===undefined)continue;if(typeof q!=='string'||!q.trim()||q.length>32||/[<>\n]|https?:/.test(q))si(i,f+' må være 1–32 tegn på én linje');else for(const[,o]of q.matchAll(/\{([^}]*)\}/g))if(!['navn','vennen','stedet'].includes(o))si(i,`ukjent ord {${o}}`)}d=s.sek??Math.max(2,1.2+String(s.tekst).length*.08)}
     else if((g==='inn'||g==='ut')&&w==='mann'){if((g==='inn')===inne)si(i,`mannen er allerede ${inne?'inne':'ute'}`);inne=g==='inn';fra=inne?x.mann:DØR;const til=inne?DØR:x.mann=s.til??0;if(!inne&&!tall(til,...GRENSE.mann))si(i,'til er utenfor skjæret');d=Math.max(.5,Math.abs(til-fra)/38)}
     else if(g==='kom'&&w==='måke'){if(!tall(s.til,...GRENSE.måke))si(i,'måken kan fly til mellom -60 og 120');x.måke=s.til;d=3;if(s.ting!==undefined&&ting()){if(hos[s.ting])si(i,`${s.ting} er allerede framme`);hos[s.ting]='måke'}}
     else if(g==='dra'&&w==='måke'){d=3.5;for(const k in hos)if(hos[k]==='måke')delete hos[k];x.måke=null}
