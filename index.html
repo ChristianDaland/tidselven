@@ -201,21 +201,21 @@ function vann(V,k,L,N,m,mid,half,s,tid){
   x.uniform4f(u.F,f%1,Math.floor(f)%16,f2%1,Math.floor(f2)%16);x.uniform3f(u.Q,m*PX/60,PX/60,half);
   x.drawArrays(x.TRIANGLES,0,3);
   if(x.isContextLost())return false;
-  if(V)g.drawImage(cv,mid-B/2,0,B,L);else g.drawImage(cv,0,mid-B/2,L,B);
+  if(V)g.drawImage(cv,mid-B/2,-6,B,L);else g.drawImage(cv,-6,mid-B/2,L,B); // litt utenfor skjermen, så kanten aldri synes
   return true;
 }
 function draw(){
   const r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(!w||!h)return;
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  const V=h>w*1.22,k=Math.min(w,h)/480,L=(V?h:w)/k; // kortsiden er alltid 480
+  const V=h>w,k=V?Math.min(w/480,h/645):h/480,L=(V?h:w)/k,ox=V?(w/k-480)/2:0; // kortsiden er 480, stående får minst 645 i høyden
   const d=new Date(),real=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,m=offset??real,s=sun(d);
   const N=V?Math.min(L*.64,L-385):L*.1,anim=calm?0:performance.now()/1000;
   const pos=t=>V?N-(t-m)/60*PX:N+(t-m)/60*PX, at=p=>V?m+(N-p)/PX*60:m+(p-N)/PX*60;
   const mid=V?92:338,half=V?66:70,P=(a,b)=>V?[b,a]:[a,b];
   g.setTransform(k,0,0,k,0,0);g.textBaseline='middle';
-  g.fillStyle=U.bg;g.fillRect(0,0,V?480:L,V?L:480);
-  const sh=Math.floor(real)%7-3;g.translate(sh,Math.floor(real/7)%7-3); // små flytt skåner OLED-skjermen
+  g.fillStyle=U.bg;g.fillRect(0,0,w/k,h/k);
+  const sh=Math.floor(real)%7-3;g.translate(sh+ox,Math.floor(real/7)%7-3); // små flytt skåner OLED-skjermen
   // Elven
   const edge=(p,sg)=>{const t=at(p);return mid+sg*half+Math.sin(t/19+sg)*8+Math.sin(t/7+anim*.5+sg*2)*3};
   const gr=g.createLinearGradient(...P(0,0),...P(L,0));
@@ -223,7 +223,7 @@ function draw(){
   const bredd=(sg,inn=0)=>{for(let p=-10;p<=L+10;p+=10)g.lineTo(...P(p,edge(p,sg)-sg*inn))};
   const flate=()=>{g.beginPath();bredd(-1);for(let p=L+10;p>=-10;p-=10)g.lineTo(...P(p,edge(p,1)));g.fillStyle=gr;g.fill()};
   g.lineCap='round';
-  if(SET.stil==='vann'&&vann(V,k,L,N,m,mid,half,s,calm?7:performance.now()/1000)){/* tegnet av skjermkortet */}
+  if(SET.stil==='vann'&&vann(V,k,L+12,N+6,m,mid,half,s,calm?7:performance.now()/1000)){/* tegnet av skjermkortet */}
   else if(SET.stil==='kart'){ // tusjstrek langs breddene, som på gamle kart
     flate();g.strokeStyle=U.ink;
     for(const[inn,b,al]of[[0,3,1],[8,1.5,.55],[16,1.5,.35],[24,1.5,.2]])for(const sg of[-1,1]){g.globalAlpha=al;g.lineWidth=b;g.beginPath();bredd(sg,inn);g.stroke()}
