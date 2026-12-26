@@ -40,6 +40,7 @@ h2{font-size:22px;line-height:1.1;margin-block:20px 0}#cs{margin-block:8px 0}
 #panel #t{display:block;max-width:640px;margin:0 auto}
 #list input{border:2px solid #b9ab97;border-radius:6px;background:#fff;color:#10211f;padding:0 10px;-webkit-appearance:none;appearance:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}label{display:block}
+#stil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block:8px 12px}#panel #stil button{padding:6px 6px 8px}#stil i{display:block;height:34px;border-radius:3px;margin-bottom:6px;border:6px solid}
 small{display:block;font-size:14px}
 </style>
 <section id="panel" hidden aria-label="Innstillinger">
@@ -52,7 +53,8 @@ small{display:block;font-size:14px}
 <div class="row"><button id="add">Legg til avtale</button></div>
 <label for="t">Se et annet tidspunkt</label><input id="t" type="range" min="0" max="1439">
 <div class="row"><button id="now">Tilbake til nå</button><button id="play" aria-pressed="false">Spill av døgnet</button></div>
-<h2>Utseende</h2>
+<h2 id="uh">Utseende</h2>
+<div id="stil" role="group" aria-labelledby="uh"></div>
 <div class="set"><label for="sted">Sted for soltider</label><select id="sted"></select></div>
 <div class="set"><label for="zoom">Hvor mye av elven du ser</label><select id="zoom"><option value="300">Få timer</option><option value="210">Middels</option><option value="140">Mange timer</option></select></div>
 <div class="set"><label for="natt">Demp skjermen kl. 22–07</label><input id="natt" type="checkbox"></div>
@@ -64,11 +66,22 @@ small{display:block;font-size:14px}
 // ---- Innstillinger: endre disse ----
 const STEDER={'København':[55.68,12.57],Oslo:[59.91,10.75],Bergen:[60.39,5.32],Stavanger:[58.97,5.73],Trondheim:[63.43,10.4],'Tromsø':[69.65,18.96],Stockholm:[59.33,18.07]};
 const FARGER=['#ffffff','#ff9f8a','#9be3a4','#c9b2ff','#ffb347','#7fd8ff'];
+const STILER={
+  elv:{navn:'Elven',bg:'#10211f',ink:'#f6ead9',dus:'#b9c8c0',tall:'#ffffff',strek:'#ffffff',sol:'#ffd36b',solTekst:'#ffd36b',time:['#10211f','#ffffff'],natt:[45,76,120],glod:[244,127,92],dag:[126,205,214]},
+  kart:{navn:'Gammelt kart',bg:'#efe4cc',ink:'#2b2a26',dus:'#645b4b',tall:'#2b2a26',strek:'#a8321f',sol:'#e0a020',solTekst:'#84500a',time:['#2b2a26','#fff8e8'],natt:[84,104,136],glod:[226,152,112],dag:[164,204,200],
+    farger:['#2b2a26','#b5402c','#3d7a48','#6a4fa3','#a8620c','#1f7193']},
+  nordlys:{navn:'Nordlys',bg:'#0b1026',ink:'#e8f0ff',dus:'#a3b1d6',tall:'#e9fff6',strek:'#ffffff',sol:'#ffd98a',solTekst:'#ffd98a',time:['#0b1026','#ffffff'],natt:[66,58,140],glod:[206,84,164],dag:[92,224,168]},
+  nattlys:{navn:'Nattlys',bg:'#000000',ink:'#d9924a',dus:'#a8713a',tall:'#e8963f',strek:'#ffb866',sol:'#ffb347',solTekst:'#d9924a',time:['#b97a3c','#b97a3c'],natt:[112,52,28],glod:[214,92,40],dag:[240,170,84],
+    farger:['#ffd9a8','#e0705a','#a9b06a','#b58ac0','#ffb347','#8fa9b0']}
+};
 const les=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},skriv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const SET={sted:'København',zoom:210,natt:false,skjul:[],...les('tidselven-valg',{})};
+const SET={stil:'elv',sted:'København',zoom:210,natt:false,skjul:[],...les('tidselven-valg',{})};
 if(!STEDER[SET.sted])SET.sted='København';
-const PLACE={};let PX=SET.zoom;
-const bruk=()=>{[PLACE.lat,PLACE.lon]=STEDER[SET.sted];PX=SET.zoom;skriv('tidselven-valg',SET)};
+if(!Object.hasOwn(STILER,SET.stil))SET.stil='elv';
+const PLACE={};let PX=SET.zoom,U=STILER[SET.stil];
+const bruk=()=>{[PLACE.lat,PLACE.lon]=STEDER[SET.sted];PX=SET.zoom;U=STILER[SET.stil];
+  const st=document.documentElement.style;st.setProperty('--dark',U.bg);st.setProperty('--ink',U.ink);
+  document.querySelector('meta[name=theme-color]').content=U.bg;skriv('tidselven-valg',SET)};
 bruk();
 // ------------------------------------
 const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d');
@@ -87,11 +100,10 @@ function sun(d){ // enkel solformel, treffer innen noen få minutter
   return [noon-h,noon+h];
 }
 const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
-const NIGHT=[45,76,120],GLOW=[244,127,92],DAY=[126,205,214];
 function water(m,[up,dn]){
   m=((m%1440)+1440)%1440;
   const e=Math.min(m-up,dn-m); // minutter inn i dagslyset
-  return e<-70?NIGHT:e<0?mix(NIGHT,GLOW,(e+70)/70):e<70?mix(GLOW,DAY,e/70):DAY;
+  return e<-70?U.natt:e<0?mix(U.natt,U.glod,(e+70)/70):e<70?mix(U.glod,U.dag,e/70):U.dag;
 }
 const css=a=>`rgb(${a.map(Math.round)})`;
 const font=(s,w=700)=>g.font=`${w} ${s}px system-ui,sans-serif`;
@@ -107,29 +119,43 @@ function draw(){
   const pos=t=>V?N-(t-m)/60*PX:N+(t-m)/60*PX, at=p=>V?m+(N-p)/PX*60:m+(p-N)/PX*60;
   const mid=V?92:338,half=V?66:70,P=(a,b)=>V?[b,a]:[a,b];
   g.setTransform(k,0,0,k,0,0);g.textBaseline='middle';
-  g.fillStyle='#10211f';g.fillRect(0,0,V?480:L,V?L:480);
+  g.fillStyle=U.bg;g.fillRect(0,0,V?480:L,V?L:480);
   const sh=Math.floor(real)%7-3;g.translate(sh,Math.floor(real/7)%7-3); // små flytt skåner OLED-skjermen
   // Elven
   const edge=(p,sg)=>{const t=at(p);return mid+sg*half+Math.sin(t/19+sg)*8+Math.sin(t/7+anim*.5+sg*2)*3};
   const gr=g.createLinearGradient(...P(0,0),...P(L,0));
   for(let i=0;i<=32;i++)gr.addColorStop(i/32,css(water(at(L*i/32),s)));
-  g.beginPath();
-  for(let p=-10;p<=L+10;p+=10)g.lineTo(...P(p,edge(p,-1)));
-  for(let p=L+10;p>=-10;p-=10)g.lineTo(...P(p,edge(p,1)));
-  g.fillStyle=gr;g.fill();
-  // Strømlinjer
-  g.lineCap='round';g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.3)';
-  for(let i=0;i<14;i++){
-    const len=60+i%4*25,span=L+240,dir=V?1:-1;
-    const p=(((i*197+dir*(anim*14-m*PX/60))%span)+span)%span-120,y=mid+((i*37)%100-50)/50*(half-20);
-    g.beginPath();for(let q=0;q<=len;q+=10)g.lineTo(...P(p+q,y+Math.sin((p+q)/24)*3));g.stroke();
+  const bredd=(sg,inn=0)=>{for(let p=-10;p<=L+10;p+=10)g.lineTo(...P(p,edge(p,sg)-sg*inn))};
+  const flate=()=>{g.beginPath();bredd(-1);for(let p=L+10;p>=-10;p-=10)g.lineTo(...P(p,edge(p,1)));g.fillStyle=gr;g.fill()};
+  g.lineCap='round';
+  if(SET.stil==='kart'){ // tusjstrek langs breddene, som på gamle kart
+    flate();g.strokeStyle=U.ink;
+    for(const[inn,b,al]of[[0,3,1],[8,1.5,.55],[16,1.5,.35],[24,1.5,.2]])for(const sg of[-1,1]){g.globalAlpha=al;g.lineWidth=b;g.beginPath();bredd(sg,inn);g.stroke()}
+    g.globalAlpha=1;
+  }else if(SET.stil==='nattlys'){ // bare breddene lyser
+    g.strokeStyle=gr;g.lineWidth=4;
+    for(const sg of[-1,1]){g.beginPath();bredd(sg);g.stroke()}
+  }else if(SET.stil==='nordlys'){ // stråler på tvers av elven
+    g.globalAlpha=.6;flate();g.strokeStyle=gr;g.lineWidth=7;
+    for(let p=-10;p<=L+10;p+=9){
+      const t=at(p),v=Math.sin(t/9+anim*.35)*.5+Math.sin(t/23-anim*.2)*.5;
+      g.globalAlpha=.4+.3*v;g.beginPath();g.moveTo(...P(p,edge(p,-1)-8-8*v));g.lineTo(...P(p,edge(p,1)+6+8*v));g.stroke();
+    }
+    g.globalAlpha=1;
+  }else{
+    flate();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.3)'; // strømlinjer
+    for(let i=0;i<14;i++){
+      const len=60+i%4*25,span=L+240,dir=V?1:-1;
+      const p=(((i*197+dir*(anim*14-m*PX/60))%span)+span)%span-120,y=mid+((i*37)%100-50)/50*(half-20);
+      g.beginPath();for(let q=0;q<=len;q+=10)g.lineTo(...P(p+q,y+Math.sin((p+q)/24)*3));g.stroke();
+    }
   }
   // Timer i vannet
   const t0=Math.floor(Math.min(at(0),at(L))/60)-1,t1=Math.ceil(Math.max(at(0),at(L))/60)+1;
   font(52);
   for(let H=t0;H<=t1;H++){
     const p=pos(H*60),[x,y]=P(p,mid),lum=water(H*60,s)[1];
-    if(Math.abs(p-N)>44)text(pad(((H%24)+24)%24),x,y+3,lum>110?'#10211f':'#fff','center');
+    if(Math.abs(p-N)>44)text(pad(((H%24)+24)%24),x,y+3,U.time[lum>110?0:1],'center');
   }
   // Sol og avtaler
   const marks=[];
@@ -146,24 +172,24 @@ function draw(){
   for(const[t,n,isSun,,kf]of marks){
     const p=pos(t);if(p<-200||p>L+200)continue;
     const[x,y]=P(p,V?mid+half:mid+half-2);
-    g.beginPath();g.arc(x,y,isSun?19:13,0,7);g.fillStyle=isSun?'#ffd36b':kf||'#fff';g.fill();g.lineWidth=6;g.strokeStyle='#10211f';g.stroke();
+    g.beginPath();g.arc(x,y,isSun?19:13,0,7);g.fillStyle=isSun?U.sol:kf||U.tall;g.fill();g.lineWidth=6;g.strokeStyle=U.bg;g.stroke();
     if(V){
       if(p>N-330)continue; // plass til de store sifrene
-      font(44);text(n,x+36,y-18,'#f6ead9','left',270);font(36,500);text(hm(t),x+36,y+24,isSun?'#ffd36b':'#b9c8c0');
-    }else{font(34,500);text(n+' '+hm(t),x+(isSun?28:22),448,isSun?'#ffd36b':'#f6ead9')}
+      font(44);text(n,x+36,y-18,U.ink,'left',270);font(36,500);text(hm(t),x+36,y+24,isSun?U.solTekst:U.dus);
+    }else{font(34,500);text(n+' '+hm(t),x+(isSun?28:22),448,isSun?U.solTekst:U.ink)}
   }
   // Nå
-  g.lineWidth=10;g.strokeStyle='#fff';g.beginPath();g.moveTo(...P(N,V?8:24));g.lineTo(...P(N,V?470:mid+half+14));g.stroke();
+  g.lineWidth=10;g.strokeStyle=U.strek;g.beginPath();g.moveTo(...P(N,V?8:24));g.lineTo(...P(N,V?470:mid+half+14));g.stroke();
   const[hh,mm]=hm(Math.floor(m)).split(':');
   const nx=marks.filter(a=>!a[2]&&a[0]>m).sort((a,b)=>a[0]-b[0])[0],left=nx?Math.ceil(nx[0]-m):0;
   const om=left>=1440&&nx[3]?when(nx[3]):'om '+(left>=60?(left/60|0)+' t ':'')+(left%60||left<60?left%60+' min':'');
   if(V){
-    font(262);text(hh,322,N-118,'#fff','center',284);text(mm,322,N+136,'#fff','center',284);
-    font(46);if(nx){text(nx[1],186,N+290,'#f6ead9','left',284);font(38,500);text(om.trim(),186,N+338,'#b9c8c0','left',284)};
+    font(262);text(hh,322,N-118,U.tall,'center',284);text(mm,322,N+136,U.tall,'center',284);
+    font(46);if(nx){text(nx[1],186,N+290,U.ink,'left',284);font(38,500);text(om.trim(),186,N+338,U.dus,'left',284)};
   }else{
-    font(270);const T=hh+':'+mm;font(Math.min(270,270*(L-N-56)/g.measureText(T).width));text(T,N+26,136,'#fff');
+    font(270);const T=hh+':'+mm;font(Math.min(270,270*(L-N-56)/g.measureText(T).width));text(T,N+26,136,U.tall);
     const x=N+26+g.measureText(T).width+60;
-    if(nx&&L-x>170){font(60);text(nx[1],x,102,'#f6ead9','left',L-x-20);font(46,500);text(om.trim(),x,166,'#b9c8c0','left',L-x-20)}
+    if(nx&&L-x>170){font(60);text(nx[1],x,102,U.ink,'left',L-x-20);font(46,500);text(om.trim(),x,166,U.dus,'left',L-x-20)}
   }
   if(SET.natt&&(m>=1320||m<420)){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,h)}
 }
@@ -181,7 +207,7 @@ function play(on){playing=on;if(on&&offset===null)offset=nowMin();$('play').setA
 // ---- Avtaler fra den lokale delen (snarveien) ----
 // Adresse: index.html#a=<URL-kodet tekst>, én avtale per linje: start|slutt|kalender|tittel (datoer i ISO 8601)
 const when=a=>dag(a)+' '+hm(a.getHours()*60+a.getMinutes()),dag=a=>a.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'});
-const kals=()=>[...new Set(CAL.map(e=>e.kal))].sort(),farge=k=>FARGER[kals().indexOf(k)%FARGER.length];
+const kals=()=>[...new Set(CAL.map(e=>e.kal))].sort(),farge=k=>(U.farger||FARGER)[kals().indexOf(k)%FARGER.length];
 let hentet=0;
 function tolk(tekst){
   const dato=x=>new Date(x.trim().replace(/ (\d\d:?\d\d)$/,'+$1').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
@@ -217,6 +243,13 @@ function showCal(){
     d.append(l,c);return d;
   }));
 }
+function visStil(){for(const b of $('stil').children)b.setAttribute('aria-pressed',b.dataset.stil===SET.stil)}
+for(const n in STILER){
+  const u=STILER[n],b=document.createElement('button'),f=document.createElement('i');
+  b.dataset.stil=n;f.style.borderColor=u.bg;f.style.background=`linear-gradient(90deg,${[u.natt,u.glod,u.dag,u.glod,u.natt].map(css)})`;
+  b.append(f,u.navn);b.onclick=()=>{SET.stil=n;bruk();visStil();showCal()};$('stil').append(b);
+}
+visStil();
 for(const n in STEDER)$('sted').add(new Option(n,n));
 $('sted').value=SET.sted;$('zoom').value=SET.zoom;$('natt').checked=SET.natt;
 $('sted').onchange=e=>{SET.sted=e.target.value;bruk()};

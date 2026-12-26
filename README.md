@@ -37,6 +37,7 @@ Navnene kan variere litt mellom iOS-versjoner.
 
 **Nå: egen telefon**
 - [x] Visning med innstillinger for kalendere, sted, zoom og natt
+- [x] Valg mellom fire utseender: Elven, Gammelt kart, Nordlys og Nattlys
 - [x] Mottak av avtaler fra en lokal del
 - [ ] Snarvei satt opp og prøvd på iPhone 13
 
