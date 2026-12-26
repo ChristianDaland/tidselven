@@ -9,6 +9,9 @@ Kontroller alltid nye manus før de legges ut:
 ## Oppskrift for en AI
 
 Du skriver korte, lune, ordløse komedier på norsk (bokmål) om en fyrvokter og en tørrvittig lundefugl på et lite skjær.
+Figuren kan være mann, dame, gutt eller jente, vennen kan være lundefugl, katt, hund eller rev, og stedet kan være et fyr, et tre eller en hytte ved et vann.
+Replikkene må passe til alle. Skriv `{vennen}` og `{stedet}` i teksten når du trenger dem, for eksempel «Nei, men {stedet} har.»
+I manuset heter figuren alltid `mann` og vennen alltid `lunde`. Måken blir en kråke ved skogsvannet og fjellhytta.
 Skriv egne historier og egne figurer. Ikke bruk kjente figurer, sitater, sangtekster eller handling fra andres verk.
 Ikke bruk navn på virkelige personer, og ikke opplysninger fra noens kalender: filen er offentlig.
 
@@ -35,7 +38,7 @@ La handlingen fortelle mest. Svar bare med JSON.
 | alle | `si` | `tekst`, høyst 32 tegn |
 | alle | `ta`, `legg` | `ting` |
 | alle | `gi` | `ting`, `til`: mann, lunde eller måke |
-| mann | `inn`, `ut` | gjennom døren i fyret. `ut` har `til` |
+| mann | `inn`, `ut` | gjennom døren i fyret, treet eller hytta. `ut` har `til` |
 | mann | `stå`, `sitte`, `sove`, `vinke`, `hoppe`, `danse`, `lete`, `grave`, `undre`, `le` | `sek` |
 | lunde | `stå`, `sove`, `hoppe`, `danse` | `sek` |
 | måke | `kom` | `til` (-60 til 120), eventuelt `ting` den bærer |

@@ -318,10 +318,16 @@ function status(){
   $('cs').textContent=!hentet?'Ingen avtaler er hentet ennå. Kjør snarveien «Tidselven».':(CAL.length?'':'Kalenderen er tom. ')+'Hentet '+when(d)+(gammel?'. Kjør snarveien igjen for å oppdatere.':'.');
 }
 function lagret(){const v=les('tidselven-avtaler',null);if(v&&Array.isArray(v.liste)){hentet=v.hentet;CAL=v.liste.map(e=>({...e,at:new Date(e.at)}))}}
+const værlinje=t=>{ // «vær|Lett regn|3 °C» fra snarveien lagres for Fyret
+  const l=t.split(/\r?\n/).find(l=>/^\s*vær\|/i.test(l));if(!l)return false;
+  const[,tekst='',temp='']=l.split('|'),n=parseFloat(temp.replace(',','.').replace('−','-'));
+  skriv('tidselven-vær',{hentet:Date.now(),tekst:tekst.trim().slice(0,40),temp:Number.isFinite(n)?Math.round(n):null});return true;
+};
 function mottak(){
   if(!location.hash.startsWith('#a='))return;
   let t=location.hash.slice(3);try{t=decodeURIComponent(t)}catch{}
   history.replaceState(null,'',location.pathname+location.search); // fjern avtalene fra adressefeltet
+  const vær=værlinje(t);if(vær)t=t.replace(/^\s*vær\|.*$/im,'');
   const ny=tolk(t);
   if(t.trim()&&!ny.length){$('hint').textContent='Kunne ikke lese avtalene. Sjekk snarveien.';return}
   CAL=ny;hentet=Date.now();skriv('tidselven-avtaler',{hentet,liste:CAL});

@@ -27,6 +27,10 @@ Historiene ligger i `fyret/historier.json`. Slik skriver du nye: se `fyret/HISTO
     start|slutt|kalender|tittel
     2027-01-05T10:00:00+01:00|2027-01-05T11:00:00+01:00|Familie|Bestille Norgespris
 
+Teksten kan også ha én linje med været, som Fyret bruker når «Lokalt vær» er valgt:
+
+    vær|Lett regn|3 °C
+
 Alt som kan lage en slik adresse, kan være den lokale delen.
 
 ## Snarveien på iPhone
@@ -39,6 +43,14 @@ Navnene kan variere litt mellom iOS-versjoner.
 4. Etter gjentakelsen, **Kombiner tekst**: bruk «Gjenta resultater», skilt med nye linjer.
 5. **URL-kod**: kod den kombinerte teksten.
 6. **Åpne URL-er**: `https://BRUKERNAVN.github.io/tidselven/#a=` rett etterfulgt av den kodede teksten.
+
+### Valgfritt: send med det lokale været
+
+1. Legg **Hent gjeldende vær** øverst i snarveien.
+2. Legg til **Tekst** rett før «URL-kod»: `vær|Forhold|Temperatur` på første linje og «Kombinert tekst» på neste. *Forhold* og *Temperatur* er detaljer fra variabelen «Værforhold».
+3. La «URL-kod» bruke denne teksten.
+
+Været er så ferskt som sist snarveien ble kjørt. Etter tre timer slutter Fyret å bruke det.
 
 ## Plan
 
