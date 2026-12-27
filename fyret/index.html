@@ -218,9 +218,9 @@ function hånd(x,y,a,type){
     finger([0,-1.5],[1.5,-6.5]);for(const[q,l]of[[-.42,8.6],[-.08,9.8],[.26,9.2],[.6,7.6]])finger([1.5,sin(q)*3],[cos(q)*l,sin(q)*l]);
     form(HUD,()=>ell(.8,0,3.8,3.7),1.6);form(HUD,()=>ell(1.6,0,3.3,2.9),0);
   }else if(type==='grep'){ // knyttet rundt noe
-    form(HUD,()=>g.roundRect(-3,-4.2,8.2,8.6,3.4),1.8);for(const v of[-1.7,.6,2.7])linje(FOLD,1.1,[2,v],[4.7,v]);finger([-1,-3.2],[3.2,-4.4]);
+    form(HUD,()=>g.roundRect(-3,-4.2,8.2,8.6,3.4),natur()?1.45:1.8);for(const v of[-1.7,.6,2.7])linje(FOLD,1.1,[2,v],[4.7,v]);finger([-1,-3.2],[3.2,-4.4]);
   }else{ // avslappet, lett bøyde fingre
-    form(HUD,()=>{g.moveTo(-3,-3.4);g.quadraticCurveTo(3,-4.6,7.6,-2);g.quadraticCurveTo(9.6,.4,7.4,2.8);g.quadraticCurveTo(2,4.6,-3,3.2);g.closePath()},1.8);
+    form(HUD,()=>{g.moveTo(-3,-3.4);g.quadraticCurveTo(3,-4.6,7.6,-2);g.quadraticCurveTo(9.6,.4,7.4,2.8);g.quadraticCurveTo(2,4.6,-3,3.2);g.closePath()},natur()?1.45:1.8);
     linje(FOLD,1,[4.2,-.7],[8,-.1]);linje(FOLD,1,[4.2,1.3],[7.2,1.6]);finger([-.5,-2.6],[3.4,-5.2]);
   }
   g.restore();
@@ -243,23 +243,25 @@ function folder(br,ned){
 }
 function ansikt(F,barn,lukk,munn){ // øyne med iris, bryn, nese, lepper og rynker
   const h=tone(HUD,.62),m=F==='mann',B=(f,w,a,b,c,e,x,y)=>{g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(c,e,x,y);g.lineWidth=w;g.strokeStyle=f;g.stroke()};
-  form(HUD,()=>{g.moveTo(-11.6,-3);g.quadraticCurveTo(-12,-13,0,-13);g.quadraticCurveTo(11.4,-13,11.6,-4);g.quadraticCurveTo(12.6,2,11.4,6);g.quadraticCurveTo(10,11,5,barn?11.4:12);g.quadraticCurveTo(-2,12.6,-7,8);g.quadraticCurveTo(-11.4,4,-11.6,-3);g.closePath()},2.2);
+  form(HUD,()=>{g.moveTo(-11.6,-3);g.quadraticCurveTo(-12,-13,0,-13);g.quadraticCurveTo(11.4,-13,11.6,-4);g.quadraticCurveTo(12.6,2,11.4,6);g.quadraticCurveTo(10,11,5,barn?11.4:12);g.quadraticCurveTo(-2,12.6,-7,8);g.quadraticCurveTo(-11.4,4,-11.6,-3);g.closePath()},m?2.2:1.45); // under 1.5 gir ingen skygge under haken, den ligner skjegg
   const q=g.createRadialGradient(3,4.6,0,3,4.6,5);q.addColorStop(0,`rgba(225,80,70,${barn?.38:.24})`);q.addColorStop(1,'rgba(225,80,70,0)');g.fillStyle=q;g.fillRect(-2,-.4,10,10);
-  form(HUD,()=>{g.moveTo(-3.4,-1.6);g.quadraticCurveTo(-7.4,-3,-6.8,1.4);g.quadraticCurveTo(-6,5.4,-3.6,4.4);g.closePath()},1.7);B(h,.8,-4.4,.2,-6.2,0,-5,2.8);
-  const Ø=barn?1.14:1;for(const[x,a]of barn?[[3.6,2.3],[9.4,1.4]]:[[4,2.4],[9.3,1.7]]){
+  form(HUD,()=>{g.moveTo(-3.4,-1.6);g.quadraticCurveTo(-7.4,-3,-6.8,1.4);g.quadraticCurveTo(-6,5.4,-3.6,4.4);g.closePath()},1.45);B(h,.8,-4.4,.2,-6.2,0,-5,2.8);
+  const Ø=m?1:F==='dame'?1.22:1.16;for(const[x,a]of m?[[4,2.4],[9.3,1.7]]:[[3.6,2.2],[9.5,1.35]]){
     if(lukk){B(h,1.3,x-a,-1.6,x,.5,x+a,-1.6);continue}
     form('#fffdf6',()=>ell(x,-1.8,a*Ø,1.75*Ø),0);form(m?'#4d7ea0':'#6d4726',()=>ell(x+.45,-1.7,1.35*Ø*(a>2?1:.86),1.5*Ø),0);form('#17131c',()=>ell(x+.55,-1.7,.74*Ø,.85*Ø),0);form('#fff',()=>ell(x+.1,-2.4,.42*Ø,.42*Ø),0);
-    B('#4a3028',F==='dame'?1.15:.9,x-a*Ø,-2.1,x,-5.1*Ø,x+a*Ø,-2.3);if(F==='dame')B('#4a3028',.9,x-a*Ø,-2.1,x-a-.8,-2.6,x-a-1.3,-3.4);
+    if(F==='dame')B('#4a3028',1,x-a*Ø,-2.4,x-a*.2,-5.9,x+a*.75,-3.5);else B('#4a3028',m?.9:.8,x-a*Ø,-2,x,m?-5.1:-6.2,x+a*Ø,-2.2);if(F==='dame')B('#4a3028',.8,x-a*Ø,-2.2,x-a-.6,-3,x-a-1,-4);if(!m)B('rgba(150,80,66,.4)',.7,x-a,.9,x,1.9,x+a,.8);
   }
-  for(const[x,a]of[[3.8,3],[9.6,2]])B(tone(HÅR,m?.82:.8),m?1.9:.95,x-a,m?-5.8:-6.4,x,m?-7.9:-9,x+a*.9,m?-6.4:-7.2);
+  for(const[x,a]of m?[[3.8,3],[9.6,2]]:[[3.2,2.4],[9.9,1.3]])B(tone(HÅR,m?.82:.8),m?1.9:.9,x-a,m?-5.8:-6.4,x,m?-7.9:-9.4,x+a*.9,m?-6.4:-8.4);
   if(m){B(h,.7,-.4,-1,-1.6,0,-2.4,-.6);B(h,.7,-.2,.4,-1.4,1.8,-2.2,1.6);B(h,.7,2.4,1.4,4,2.2,5.6,1.6)}
   if(m){ // skjegg og bart med hårstrå
     form(HÅR,()=>{g.moveTo(-9.6,2);g.quadraticCurveTo(-9.6,13,-1,16.4);g.quadraticCurveTo(7,18.6,11.4,12);g.quadraticCurveTo(13.6,8,12,4.6);g.quadraticCurveTo(8,3,5,5.6);g.quadraticCurveTo(-2,7.6,-6.4,1);g.closePath()},1.8);
     if(munn)form('#5e1f28',()=>ell(8,9.4,2.7,munn*2.4+.4),1.4);else B(tone(HUD,.5),1.1,5.4,9,8,10,10.6,8.8);
     form(tone(HÅR,1.12),()=>{g.moveTo(9.4,4.6);g.quadraticCurveTo(3.6,3.8,1.4,8.6);g.quadraticCurveTo(6,9.4,9.2,7);g.quadraticCurveTo(12,8.8,14,7.4);g.quadraticCurveTo(12.6,4.8,9.4,4.6);g.closePath()},1.5);
   }else if(munn){form('#5e1f28',()=>ell(7.4,7,2.6,munn*2.6+.3),1.5);form('#fff',()=>g.rect(5.8,7-munn*2.2,3.2,1),0);form('#d9707a',()=>ell(7.4,7+munn*1.5,1.5,munn*.8),0)}
-  else{B(F==='dame'?'#b34a4c':'#a65548',F==='dame'?1.8:1.3,4.4,6.4,7.4,8.8,10.4,6);B('rgba(255,255,255,.35)',.7,6.4,8.6,7.6,9.2,8.8,8.5)}
-  const n=m?1:.7;g.save();if(barn){g.translate(4.6,1.6);g.scale(.62,.62)}form(tone(HUD,.96),()=>{g.moveTo(8.2,-1.4);g.quadraticCurveTo(9.4,0,9+4*n,1.6);g.quadraticCurveTo(10+5*n,4.4,8.6+2*n,4.6);g.quadraticCurveTo(7,5,6.6,3.4);g.closePath()},1.5);form(h,()=>ell(8.6+n,4,.8*n,.5*n),0);form('rgba(255,255,255,.45)',()=>ell(9.4+2.4*n,1.8,1.1*n,.8*n),0);g.restore();
+  else{ // smil med løftede munnviker
+    if(F==='dame')form('#c65a5e',()=>{g.moveTo(3.4,5.6);g.quadraticCurveTo(5.4,6.7,7.2,6.6);g.quadraticCurveTo(9.4,6.8,11,5.2);g.quadraticCurveTo(9.8,9.6,7.4,9.6);g.quadraticCurveTo(4.8,9.4,3.4,5.6);g.closePath()},0);
+    B(F==='dame'?'#8e343c':'#a65548',F==='dame'?.9:1.2,3.2,5.4,7.4,F==='dame'?9:10,11.1,5);B(h,.7,2.5,4.6,2.4,5.6,3.3,6);if(F==='dame')B('rgba(255,255,255,.45)',.7,6.2,8.4,7.4,8.8,8.6,8.2)}
+  const n=m?1:.7;g.save();if(barn){g.translate(4.6,1.6);g.scale(.62,.62)}else if(!m){g.translate(4,1.5);g.scale(.66,.66)}form(tone(HUD,.96),()=>{g.moveTo(8.2,-1.4);g.quadraticCurveTo(9.4,0,9+4*n,1.6);g.quadraticCurveTo(10+5*n,4.4,8.6+2*n,4.6);g.quadraticCurveTo(7,5,6.6,3.4);g.closePath()},m?1.5:1.4);form(h,()=>ell(8.6+n,4,.8*n,.5*n),0);form('rgba(255,255,255,.45)',()=>ell(9.4+2.4*n,1.8,1.1*n,.8*n),0);g.restore();
 }
 // Fyrvokteren. Føtter og hender er punkter i forhold til der han står.
 function mann(o){
