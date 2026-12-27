@@ -19,11 +19,19 @@ header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:26px;line-height:1.1;margin:0}h2{font-size:20px;margin-block:18px 8px}
 #panel button{font:inherit;min-height:44px;padding:8px 14px;border:2px solid #1b2333;border-radius:6px;background:none;color:inherit}
 #close,#panel button[aria-pressed=true]{background:#1b2333!important;color:#f8ecd2!important}
-#gjor,#hist,.valg{display:flex;flex-wrap:wrap;gap:8px}
+#gjor,.valg{display:flex;flex-wrap:wrap;gap:8px}
 .valg{margin-bottom:12px}h3{font-size:17px;margin:12px 0 6px}
 #panel .farge{width:48px;height:48px;padding:0;border-radius:50%;border:3px solid #f8ecd2;box-shadow:0 0 0 2px #b7a681;background:var(--f)!important}
 #panel .farge[aria-pressed=true]{background:var(--f)!important;box-shadow:0 0 0 4px #1b2333}
 #open.liten{height:44%}
+.hjul{position:relative;margin-bottom:12px;border:2px solid #b7a681;border-radius:6px;background:#fff;overflow:hidden}
+.hjul::before{content:"";position:absolute;inset:88px 8px;border-radius:6px;background:#f3dfb4}
+#hist{position:relative;height:220px;padding:88px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;perspective:500px;cursor:pointer}
+#hist::-webkit-scrollbar{display:none}
+#hist [role=option]{height:44px;line-height:44px;padding:0 16px;text-align:center;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;scroll-snap-align:center;user-select:none;-webkit-user-select:none}
+#hist [aria-selected=true]{font-weight:700}
+#spill{flex:1}
+@media(max-height:600px){.hjul::before{inset:44px 8px}#hist{height:132px;padding:44px 0}}
 .felt{font:inherit;height:44px;width:190px;max-width:100%;color:#1b2333;background:#fff;border:2px solid #b7a681;border-radius:6px;padding:0 10px;-webkit-appearance:none;appearance:none}
 #dager{list-style:none;padding:0;margin:0}#dager li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #d3c3a0;overflow-wrap:anywhere}
 #nydag{display:flex;flex-wrap:wrap;gap:8px;align-items:end}#nydag label span{display:block;font-size:14px}#dagfeil{margin:6px auto;font-size:15px}
@@ -38,6 +46,11 @@ a{color:#1b2333}small{display:block;font-size:14px;margin-block:12px}
 <section id="panel" hidden aria-label="Innstillinger">
 <header><h1>Fyret</h1><button id="close" data-t>Ferdig</button></header>
 <p id="cs"></p>
+<div id="historier" hidden>
+<h2 id="hh" data-t>Historier</h2>
+<div class="hjul"><div id="hist" role="listbox" tabindex="0" aria-labelledby="hh"></div></div>
+<div class="row"><button id="spill">Spill historien</button><button id="tilfeldig" data-t>Overrask meg</button></div>
+</div>
 <div id="utseende"></div>
 <h2 data-t>Navn</h2>
 <div class="set"><label for="navn" data-t>Figuren heter</label><input class="felt" id="navn" maxlength="14" autocomplete="off"></div>
@@ -49,8 +62,6 @@ a{color:#1b2333}small{display:block;font-size:14px;margin-block:12px}
 <p id="dagfeil" role="status"></p>
 <h2 id="gh" data-t>Hva skal skje nå?</h2>
 <div id="gjor" role="group" aria-labelledby="gh"></div>
-<h2 id="hh" hidden data-t>Historier</h2>
-<div id="hist" role="group" aria-labelledby="hh"></div>
 <h2><label for="t" data-t>Se et annet tidspunkt</label></h2>
 <input id="t" type="range" min="0" max="1439">
 <div class="row"><button id="now" data-t>Tilbake til nå</button><button id="play" aria-pressed="false">Spill av døgnet</button></div>
@@ -71,7 +82,7 @@ const slump=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 let SET={sted:'København',natt:false,skjul:[],...les('tidselven-valg',{})};if(!STEDER[SET.sted])SET.sted='København';
 const lagre=(k,v)=>{SET[k]=v;skriv('tidselven-valg',{...les('tidselven-valg',{}),[k]:v})};
 // Norsk er grunnspråket. Mangler en oversettelse, vises den norske teksten.
-const EN={ "Ferdig": "Done", "Hva skal skje nå?": "What happens now?", "Historier": "Stories", "Se et annet tidspunkt": "See another time", "Tilbake til nå": "Back to now", "Spill av døgnet": "Play the day", "Stopp": "Stop", "Sted for soltider": "Place for sun times", "Demp skjermen kl. 22–07": "Dim the screen 22–07", "Avtaler og valg lagres bare på denne enheten.": "Events and choices are stored only on this device.", "Åpne Tidselven": "Open Tidselven (Norwegian)", "Navn": "Names", "Figuren heter": "The character is called", "Vennen heter": "The friend is called", "Merkedager": "Special days", "Dato": "Date", "Hva feires?": "What is celebrated?", "Legg til": "Add", "Slett": "Delete", "I dag": "Today", "På en merkedag heises flagget, og det blir kake og ballonger.": "On a special day the flag is raised, with cake and balloons.", "Velg en dato og skriv hva som feires.": "Choose a date and write what is celebrated.", "Språk": "Language", "Omgivelser": "Surroundings", "Fyret": "The lighthouse", "Skogsvannet": "The forest lake", "Fjellhytta": "The mountain cabin", "Byfontenen": "The city fountain", "Dyppe føttene": "Dip the feet", "Deilig!": "Lovely!", "Setra": "The summer farm", "Figur": "Character", "Mann": "Man", "Dame": "Woman", "Gutt": "Boy", "Jente": "Girl", "Venn": "Friend", "Lundefugl": "Puffin", "Katt": "Cat", "Hund": "Dog", "Rev": "Fox", "Hodeplagg": "Headwear", "Sydvest": "Sou'wester", "Strikkelue": "Woolly hat", "Ingen": "None", "Klær": "Clothes", "Hår": "Hair", "Hud": "Skin", "gul": "yellow", "rød": "red", "blå": "blue", "grønn": "green", "rosa": "pink", "lilla": "purple", "grå": "grey", "blond": "blond", "brun": "brown", "svart": "black", "lys": "light", "gyllen": "golden", "mørk": "dark", "Vær": "Weather", "Som i historiene": "As in the stories", "Lokalt vær": "Local weather", "Skyet": "Cloudy", "Regn": "Rain", "Snø": "Snow", "Tåke": "Fog", "Fiske": "Go fishing", "Henge opp vask": "Hang out laundry", "Spise vafler": "Eat waffles", "Vinke til {forbi}": "Wave to {forbi}", "Male {maling}": "Paint {maling}", "Fikse båten": "Fix the boat", "Drikke kaffe": "Drink coffee", "Danse med {vennen}": "Dance with {vennen}", "Ro en tur": "Go rowing", "Sitte ved bålet": "Sit by the fire", "Spille trekkspill": "Play the accordion", "Se på nordlyset": "Watch the northern lights", "Sove": "Sleep", "Lese flaskepost": "Read a message in a bottle", "Der er den, ja!": "There it is!", "Middag!": "Dinner!", "Stilongsen!": "My long johns!", "Tyv!": "Thief!", "plopp": "plop", "Kledelig!": "Suits you!", "Aaah …": "Aaah …", "Ohoi!": "Ahoy!", "Å!": "Oh!", "Det er snart!": "It's nearly time!", "Flaskeposten kommer med avtalene dine. Den siste timen før en avtale driver flasken mot land.": "Messages in bottles bring your events. In the last hour before an event, the bottle drifts ashore.", "Ingen avtaler er hentet ennå. Kjør snarveien «Tidselven», så kommer de med flaskepost.": "No events yet. Run the “Tidselven” shortcut, and they arrive in a bottle.", "Lokalt vær er ikke hentet ennå. Snarveien kan sende det med avtalene.": "No local weather yet. The shortcut can send it with your events.", "hentet": "updated", "Kjør snarveien igjen for å oppdatere.": "Run the shortcut again to update."};
+const EN={ "Spill historien": "Play the story", "Stopp historien": "Stop the story", "Overrask meg": "Surprise me", "Ferdig": "Done", "Hva skal skje nå?": "What happens now?", "Historier": "Stories", "Se et annet tidspunkt": "See another time", "Tilbake til nå": "Back to now", "Spill av døgnet": "Play the day", "Stopp": "Stop", "Sted for soltider": "Place for sun times", "Demp skjermen kl. 22–07": "Dim the screen 22–07", "Avtaler og valg lagres bare på denne enheten.": "Events and choices are stored only on this device.", "Åpne Tidselven": "Open Tidselven (Norwegian)", "Navn": "Names", "Figuren heter": "The character is called", "Vennen heter": "The friend is called", "Merkedager": "Special days", "Dato": "Date", "Hva feires?": "What is celebrated?", "Legg til": "Add", "Slett": "Delete", "I dag": "Today", "På en merkedag heises flagget, og det blir kake og ballonger.": "On a special day the flag is raised, with cake and balloons.", "Velg en dato og skriv hva som feires.": "Choose a date and write what is celebrated.", "Språk": "Language", "Omgivelser": "Surroundings", "Fyret": "The lighthouse", "Skogsvannet": "The forest lake", "Fjellhytta": "The mountain cabin", "Byfontenen": "The city fountain", "Dyppe føttene": "Dip the feet", "Deilig!": "Lovely!", "Setra": "The summer farm", "Figur": "Character", "Mann": "Man", "Dame": "Woman", "Gutt": "Boy", "Jente": "Girl", "Venn": "Friend", "Lundefugl": "Puffin", "Katt": "Cat", "Hund": "Dog", "Rev": "Fox", "Hodeplagg": "Headwear", "Sydvest": "Sou'wester", "Strikkelue": "Woolly hat", "Ingen": "None", "Klær": "Clothes", "Hår": "Hair", "Hud": "Skin", "gul": "yellow", "rød": "red", "blå": "blue", "grønn": "green", "rosa": "pink", "lilla": "purple", "grå": "grey", "blond": "blond", "brun": "brown", "svart": "black", "lys": "light", "gyllen": "golden", "mørk": "dark", "Vær": "Weather", "Som i historiene": "As in the stories", "Lokalt vær": "Local weather", "Skyet": "Cloudy", "Regn": "Rain", "Snø": "Snow", "Tåke": "Fog", "Fiske": "Go fishing", "Henge opp vask": "Hang out laundry", "Spise vafler": "Eat waffles", "Vinke til {forbi}": "Wave to {forbi}", "Male {maling}": "Paint {maling}", "Fikse båten": "Fix the boat", "Drikke kaffe": "Drink coffee", "Danse med {vennen}": "Dance with {vennen}", "Ro en tur": "Go rowing", "Sitte ved bålet": "Sit by the fire", "Spille trekkspill": "Play the accordion", "Se på nordlyset": "Watch the northern lights", "Sove": "Sleep", "Lese flaskepost": "Read a message in a bottle", "Der er den, ja!": "There it is!", "Middag!": "Dinner!", "Stilongsen!": "My long johns!", "Tyv!": "Thief!", "plopp": "plop", "Kledelig!": "Suits you!", "Aaah …": "Aaah …", "Ohoi!": "Ahoy!", "Å!": "Oh!", "Det er snart!": "It's nearly time!", "Flaskeposten kommer med avtalene dine. Den siste timen før en avtale driver flasken mot land.": "Messages in bottles bring your events. In the last hour before an event, the bottle drifts ashore.", "Ingen avtaler er hentet ennå. Kjør snarveien «Tidselven», så kommer de med flaskepost.": "No events yet. Run the “Tidselven” shortcut, and they arrive in a bottle.", "Lokalt vær er ikke hentet ennå. Snarveien kan sende det med avtalene.": "No local weather yet. The shortcut can send it with your events.", "hentet": "updated", "Kjør snarveien igjen for å oppdatere.": "Run the shortcut again to update."};
 const eng=()=>SET.språk==='en',L=s=>eng()?EN[s]??s:s;
 // Det som kan velges i innstillingene. Første i hver liste er standard.
 const VALG={
@@ -605,11 +616,11 @@ async function hentHistorier(){
     const l=await(await fetch('historier.json',{cache:'no-cache'})).json();
     FYRREGLER.sjekkAlle(l).forEach((K,i)=>{
       if(K.feil.length){console.warn('Hopper over historien',K.id,K.feil);return} // ugyldige manus når aldri skjermen
-      const id='h:'+K.id,b=document.createElement('button');HIST.push({id,tid:l[i].tid,måneder:l[i].måneder});
+      const id='h:'+K.id,b=document.createElement('div');HIST.push({id,tid:l[i].tid,måneder:l[i].måneder});
       GJØR[id]={navn:K.navn,navnEn:l[i].navnEn,x:K.start.mann,slutt:K.slutt,varighet:K.varighet+7,hist:true,tilstand:u=>tilstand(K,u-5),f:(u,t)=>spill(K,u-5,t)}; // 5 sekunder til å gå på plass
-      b.dataset.g=id;b.textContent=K.navn;b.onclick=()=>{valgt=id;valgtFra=Date.now();visGjør()};$('hist').append(b);
+      b.id='o-'+K.id;b.dataset.g=id;b.setAttribute('role','option');b.onclick=()=>rull([...$('hist').children].indexOf(b));$('hist').prepend(b); // de nyeste øverst
     });
-    $('hh').hidden=!HIST.length;visGjør();
+    $('historier').hidden=!HIST.length;visGjør();visHjul();
   }catch{} // uten filen går klokken som før
 }
 const RUNDE=6; // én historie per seks påfunn
@@ -730,7 +741,21 @@ function loop(ts){
 }
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 function play(on){playing=on;if(on&&offset===null)offset=nowMin();$('play').setAttribute('aria-pressed',on);$('play').textContent=L(on?'Stopp':'Spill av døgnet')}
-function visGjør(){for(const b of document.querySelectorAll('#gjor button,#hist button')){b.setAttribute('aria-pressed',b.dataset.g===valgt);if(GJØR[b.dataset.g]){const G=GJØR[b.dataset.g];b.textContent=eng()&&G.navnEn||ord(L(G.navn))}}}
+// Hjulet: raden i midten er valgt. Et trykk ruller dit, og mål holder valget fast mens det ruller
+let rad=0,mål=null;
+function visHjul(){
+  const H=$('hist'),l=H.children,y=H.scrollTop/44;
+  if(H.clientHeight){const n=Math.max(0,Math.min(l.length-1,Math.round(y)));if(mål===null)rad=n;else if(Math.abs(y-mål)<.05)mål=null}
+  for(let i=0;i<l.length;i++){const d=i-y,a=Math.min(1,Math.abs(d)/2.6);l[i].style.transform=`rotateX(${Math.max(-60,Math.min(60,d*-24))}deg) scale(${1-a*.14})`;l[i].style.opacity=1-a*.72;l[i].setAttribute('aria-selected',i===rad)}
+  if(l[rad])H.setAttribute('aria-activedescendant',l[rad].id);
+}
+function rull(i,straks){const H=$('hist');rad=Math.max(0,Math.min(H.children.length-1,i));mål=rad;H.scrollTo({top:rad*44,behavior:straks||calm?'instant':'smooth'});visHjul()}
+const spillRad=()=>{const b=$('hist').children[rad];if(b){valgt=b.dataset.g;valgtFra=Date.now();visGjør()}};
+$('hist').onscroll=visHjul;for(const e of['pointerdown','wheel'])$('hist').addEventListener(e,()=>{mål=null},{passive:true});
+$('hist').onkeydown=e=>{const n={ArrowDown:rad+1,ArrowUp:rad-1,Home:0,End:1e4,PageDown:rad+5,PageUp:rad-5}[e.key];if(n!==undefined){e.preventDefault();rull(n)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();spillRad()}};
+$('spill').onclick=()=>{if(GJØR[valgt]?.hist){valgt=null;visGjør()}else spillRad()};
+$('tilfeldig').onclick=()=>{const n=HIST.length;rull((rad+1+Math.floor(Math.random()*(n-1)))%n);spillRad()};
+function visGjør(){$('spill').textContent=L(GJØR[valgt]?.hist?'Stopp historien':'Spill historien');for(const b of document.querySelectorAll('#gjor button,#hist>*')){if(b.localName==='button')b.setAttribute('aria-pressed',b.dataset.g===valgt);if(GJØR[b.dataset.g]){const G=GJØR[b.dataset.g];b.textContent=eng()&&G.navnEn||ord(L(G.navn))}}}
 for(const n in GJØR){const b=document.createElement('button');b.dataset.g=n;b.textContent=GJØR[n].navn;b.onclick=()=>{valgt=n;valgtFra=Date.now();visGjør()};$('gjor').append(b)}visGjør();hentHistorier();
 for(const k in VALG){
   const V=VALG[k],h=document.createElement('h3'),d=document.createElement('div');h.id='v-'+k;h.dataset.t=V.navn;d.className='valg';d.setAttribute('role','group');d.setAttribute('aria-labelledby',h.id);
@@ -765,7 +790,7 @@ $('sted').value=SET.sted;$('natt').checked=SET.natt;
 $('sted').onchange=e=>lagre('sted',e.target.value);$('natt').onchange=e=>lagre('natt',e.target.checked);
 let lock=null;const wake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();lesAvtaler();lesVær()}});
-$('open').onclick=()=>{wake();const p=$('panel');p.hidden=!p.hidden;$('open').classList.toggle('liten',!p.hidden);if(!p.hidden){$('t').value=offset??nowMin();visTekst()}};
+$('open').onclick=()=>{wake();const p=$('panel');p.hidden=!p.hidden;$('open').classList.toggle('liten',!p.hidden);if(!p.hidden){$('t').value=offset??nowMin();visTekst();rull(rad,true)}};
 $('close').onclick=()=>{$('panel').hidden=true;$('open').classList.remove('liten')};
 $('t').oninput=e=>{play(false);offset=+e.target.value};
 $('now').onclick=()=>{play(false);offset=null;$('t').value=nowMin()};$('play').onclick=()=>play(!playing);
