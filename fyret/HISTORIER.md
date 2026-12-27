@@ -40,11 +40,18 @@ La handlingen fortelle mest. Svar bare med JSON.
 | alle | `gi` | `ting`, `til`: mann, lunde eller måke |
 | mann | `inn`, `ut` | gjennom døren i bygningen eller treet. `ut` har `til` |
 | mann | `stå`, `sitte`, `sove`, `vinke`, `hoppe`, `danse`, `lete`, `grave`, `undre`, `le` | `sek` |
+| mann | `strekke` (holder tingen høyt), `skrive` | `sek` |
+| mann | `tau`, `ringe` | `sek`. Må holde `tau` eller `mobil` |
+| mann, lunde | `rockering` | `sek`. Må holde `rockering`. Med `"type": "mister"` faller ringen |
+| mann | `strikke` | `sek`, `type`: lue eller votter. Tråden går til `garn` hvis det er framme |
+| mann | `røyk` | `sek`, `type`: sky, hjerte eller fisk. Røyksignal fra `bål`, stå 42 til venstre for det |
+| ingen | `svar` | som `røyk`, men langt borte |
+| mann | `kast` | `ting` havner i vannet ved båten. Noen kan `ta` den opp igjen |
 | lunde | `stå`, `sove`, `hoppe`, `danse` | `sek` |
 | måke | `kom` | `til` (-60 til 120), eventuelt `ting` den bærer |
 | måke | `dra` | tar med seg det den holder |
 
-Ting: kopp, vaffel, paraply, kikkert, bok, gave, lue, vott, brev, lykt, kake, fisk, radio, egg, blomst, spade, snømann, kiste.
+Ting: kopp, vaffel, paraply, kikkert, bok, gave, lue, vott, brev, lykt, kake, fisk, radio, egg, blomst, spade, snømann, kiste, rockering, tau, flaske, mobil, garn, votter, bål.
 
 - Alle steg kan ha `"samtidig": true`. Da starter neste steg samtidig.
 - `sek` er 0.3–12 og kan utelates.

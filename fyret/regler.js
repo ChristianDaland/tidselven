@@ -1,8 +1,10 @@
 // Regler for manus til Fyret. Brukes både av klokken og av sjekk.mjs.
 globalThis.FYRREGLER=(()=>{
-const TING=['kopp','vaffel','paraply','kikkert','bok','gave','lue','vott','brev','lykt','kake','fisk','radio','egg','blomst','spade','snømann','kiste'];
+const TING=['kopp','vaffel','paraply','kikkert','bok','gave','lue','vott','brev','lykt','kake','fisk','radio','egg','blomst','spade','snømann','kiste','rockering','tau','flaske','mobil','garn','votter','bål'];
+const TUNG=['snømann','kiste','bål'],MÅ_HA={rockering:'rockering',tau:'tau',ringe:'mobil'}; // hva figuren må holde for å gjøre noe
+const TYPER={rockering:['mister'],strikke:['lue','votter'],røyk:['sky','hjerte','fisk'],svar:['sky','hjerte','fisk']};
 const VÆR=['klart','regn','snø','tåke','vind'];
-const POSER={mann:['stå','sitte','sove','vinke','hoppe','danse','lete','grave','undre','le'],lunde:['stå','sove','hoppe','danse'],måke:[]};
+const POSER={mann:['stå','sitte','sove','vinke','hoppe','danse','lete','grave','undre','le','rockering','tau','skrive','strikke','ringe','strekke','røyk'],lunde:['stå','sove','hoppe','danse','rockering'],måke:[]};
 const GRENSE={mann:[-30,100],lunde:[-20,115],måke:[-60,120]},DØR=-52;
 const FELT=['hvem','gjør','til','x','tekst','en','sek','ting','type','samtidig'];
 const tall=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
@@ -28,7 +30,12 @@ function kompiler(h){
     if(w!==undefined&&!(w in x))return si(i,`ukjent figur «${w}»`);
     if(w==='måke'&&g!=='kom'&&x.måke===null)return si(i,'måken er ikke kommet');
     if(w==='mann'&&inne&&!['ut','si'].includes(g))return si(i,'mannen er inne i fyret');
-    if(g==='vent'&&!w)d=s.sek??2;
+    if(TYPER[g]&&s.type!==undefined&&!TYPER[g].includes(s.type))si(i,`ukjent type «${s.type}» for ${g}`);
+    if(MÅ_HA[g]&&w&&hos[MÅ_HA[g]]!==w)si(i,`${w} må holde ${MÅ_HA[g]}`);
+    if((g==='røyk'||g==='svar')&&!hos.bål)si(i,'bål må være framme');
+    if(g==='svar'&&!w)d=s.sek??4;
+    else if(g==='kast'&&w==='mann'){if(ting()&&hos[s.ting]!==w)si(i,`${w} holder ikke ${s.ting}`);hos[s.ting]='vannet';d=s.sek??1.4}
+    else if(g==='vent'&&!w)d=s.sek??2;
     else if(g==='vær'&&!w){if(!VÆR.includes(s.type))si(i,`ukjent vær «${s.type}»`);d=s.sek??1}
     else if(g==='vis'&&!w){if(ting()){if(hos[s.ting])si(i,`${s.ting} er allerede framme`);if(!tall(s.x,-30,115))si(i,'x må være mellom -30 og 115');hos[s.ting]='bakken'}d=s.sek??.6}
     else if(g==='skjul'&&!w){if(ting()&&!hos[s.ting])si(i,`${s.ting} er ikke framme`);delete hos[s.ting];d=s.sek??.6}
@@ -37,7 +44,7 @@ function kompiler(h){
     else if((g==='inn'||g==='ut')&&w==='mann'){if((g==='inn')===inne)si(i,`mannen er allerede ${inne?'inne':'ute'}`);inne=g==='inn';fra=inne?x.mann:DØR;const til=inne?DØR:x.mann=s.til??0;if(!inne&&!tall(til,...GRENSE.mann))si(i,'til er utenfor skjæret');d=Math.max(.5,Math.abs(til-fra)/38)}
     else if(g==='kom'&&w==='måke'){if(!tall(s.til,...GRENSE.måke))si(i,'måken kan fly til mellom -60 og 120');x.måke=s.til;d=3;if(s.ting!==undefined&&ting()){if(hos[s.ting])si(i,`${s.ting} er allerede framme`);hos[s.ting]='måke'}}
     else if(g==='dra'&&w==='måke'){d=3.5;for(const k in hos)if(hos[k]==='måke')delete hos[k];x.måke=null}
-    else if(g==='ta'&&w){if(ting()){if(!hos[s.ting])si(i,`${s.ting} er ikke framme`);else if(Object.values(hos).includes(w))si(i,`${w} holder allerede noe`);if(s.ting==='snømann'||s.ting==='kiste')si(i,`${s.ting} er for tung`);hos[s.ting]=w}d=s.sek??.9}
+    else if(g==='ta'&&w){if(ting()){if(!hos[s.ting])si(i,`${s.ting} er ikke framme`);else if(Object.values(hos).includes(w))si(i,`${w} holder allerede noe`);if(TUNG.includes(s.ting))si(i,`${s.ting} er for tung`);hos[s.ting]=w}d=s.sek??.9}
     else if(g==='legg'&&w){if(ting()&&hos[s.ting]!==w)si(i,`${w} holder ikke ${s.ting}`);hos[s.ting]='bakken';d=s.sek??.9}
     else if(g==='gi'&&w){if(!(s.til in x)||s.til===w)si(i,'til må være en annen figur');if(ting()&&hos[s.ting]!==w)si(i,`${w} holder ikke ${s.ting}`);if(Object.values(hos).includes(s.til))si(i,`${s.til} holder allerede noe`);hos[s.ting]=s.til;d=s.sek??.9}
     else if(w&&POSER[w].includes(g))d=s.sek??2;
