@@ -382,5 +382,30 @@
   {"hvem": "mann", "gjør": "si", "tekst": "Så det var sporet, ja.", "en": "So that was the trail."},
   {"hvem": "lunde", "gjør": "gå", "til": 100},
   {"hvem": "mann", "gjør": "le", "sek": 2}
+]},
+{"id": "magekosen", "navn": "Mer magekos", "navnEn": "More belly rubs", "tid": "alltid", "venner": ["bichon"], "mann": 0, "lunde": 96,
+ "steg": [
+  {"hvem": "lunde", "gjør": "gå", "til": 34},
+  {"hvem": "lunde", "gjør": "gå", "til": 62},
+  {"hvem": "lunde", "gjør": "rygg", "sek": 1.5},
+  {"hvem": "mann", "gjør": "si", "tekst": "Skal du ha magekos?", "en": "Do you want a belly rub?"},
+  {"hvem": "mann", "gjør": "gå", "til": 27},
+  {"hvem": "mann", "gjør": "klø", "sek": 4},
+  {"hvem": "mann", "gjør": "stå", "sek": 0.8},
+  {"hvem": "lunde", "gjør": "rygg", "type": "vink", "sek": 2.2},
+  {"hvem": "mann", "gjør": "si", "tekst": "Litt til, da.", "en": "A little more, then."},
+  {"hvem": "lunde", "gjør": "rygg", "sek": 0.3},
+  {"hvem": "mann", "gjør": "klø", "sek": 3.5},
+  {"hvem": "mann", "gjør": "si", "tekst": "Sånn. Nå er det nok.", "en": "There. That is enough."},
+  {"hvem": "mann", "gjør": "gå", "til": -8},
+  {"hvem": "lunde", "gjør": "rygg", "type": "vink", "sek": 2.5},
+  {"hvem": "mann", "gjør": "si", "tekst": "Greit. Siste gang!", "en": "All right. Last time!"},
+  {"hvem": "mann", "gjør": "gå", "til": 27},
+  {"hvem": "lunde", "gjør": "rygg", "sek": 0.3},
+  {"hvem": "mann", "gjør": "klø", "sek": 5},
+  {"hvem": "mann", "gjør": "sove", "sek": 2.5},
+  {"hvem": "lunde", "gjør": "rygg", "type": "vink", "sek": 2.5},
+  {"hvem": "lunde", "gjør": "rygg", "sek": 0.3},
+  {"hvem": "mann", "gjør": "klø", "type": "sover", "sek": 5}
 ]}
 ]

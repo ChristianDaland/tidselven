@@ -49,6 +49,8 @@ La handlingen fortelle mest. Svar bare med JSON.
 | ingen | `svar` | som `røyk`, men langt borte |
 | mann | `kast` | `ting` havner i vannet ved båten. Noen kan `ta` den opp igjen |
 | lunde | `stå`, `sove`, `hoppe`, `danse`, `snuse`, `los` (uler med hodet hevet), `spise` | `sek` |
+| lunde | `rygg` | `sek`. Ligger med magen i været til neste bevegelse. Med `"type": "vink"` vinker fremlabben |
+| mann | `klø` | `sek`. Klør vennen på magen, stå 32 til venstre for en som ligger vendt mot høyre. `"type": "sover"` gjør det i søvne |
 | ingen | `løp` | `type`: elg, hjort, rådyr, hare eller alle. Dyr løper forbi i bakgrunnen, og svømmer ved fyret |
 | måke | `kom` | `til` (-60 til 120), eventuelt `ting` den bærer |
 | måke | `dra` | tar med seg det den holder |

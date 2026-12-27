@@ -2,10 +2,10 @@
 globalThis.FYRREGLER=(()=>{
 const TING=['kopp','vaffel','paraply','kikkert','bok','gave','lue','vott','brev','lykt','kake','fisk','radio','egg','blomst','spade','snømann','kiste','rockering','tau','flaske','mobil','garn','votter','bål'];
 const TUNG=['snømann','kiste','bål'],MÅ_HA={rockering:'rockering',tau:'tau',ringe:'mobil'}; // hva figuren må holde for å gjøre noe
-const TYPER={rockering:['mister'],strikke:['lue','votter'],røyk:['sky','hjerte','fisk'],svar:['sky','hjerte','fisk'],løp:['elg','hjort','rådyr','hare','alle']};
+const TYPER={rygg:['vink'],klø:['sover'],rockering:['mister'],strikke:['lue','votter'],røyk:['sky','hjerte','fisk'],svar:['sky','hjerte','fisk'],løp:['elg','hjort','rådyr','hare','alle']};
 const VENNER=['lundefugl','katt','rev','beagle','rottweiler','dachs','bichon'];
 const VÆR=['klart','regn','snø','tåke','vind'];
-const POSER={mann:['stå','sitte','sove','vinke','hoppe','danse','lete','grave','undre','le','rockering','tau','skrive','strikke','ringe','strekke','røyk'],lunde:['stå','sove','hoppe','danse','rockering','snuse','los','spise'],måke:[]};
+const POSER={mann:['stå','sitte','sove','vinke','hoppe','danse','lete','grave','undre','le','rockering','tau','skrive','strikke','ringe','strekke','røyk','klø'],lunde:['stå','sove','hoppe','danse','rockering','snuse','los','spise','rygg'],måke:[]};
 const GRENSE={mann:[-30,100],lunde:[-20,115],måke:[-60,120]},DØR=-52;
 const FELT=['hvem','gjør','til','x','tekst','en','sek','ting','type','samtidig'];
 const tall=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
