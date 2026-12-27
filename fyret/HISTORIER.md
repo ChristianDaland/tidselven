@@ -25,6 +25,7 @@ La handlingen fortelle mest. Svar bare med JSON.
 
 - `id`: unik, små bokstaver, tall og bindestrek. `navn` og `navnEn` (engelsk): høyst 28 tegn.
 - `tid`: `dag`, `kveld` eller `alltid`. `måneder` (valgfritt): for eksempel `[12, 1, 2]`.
+- `venner` (valgfritt): bare for disse vennene, for eksempel `["beagle"]`. Velg blant lundefugl, katt, rev, beagle, rottweiler, dachs og bichon.
 - `mann` og `lunde`: hvor de starter. x går fra venstre til høyre. Fyret står på -52, bålplassen på 66 og båten på 116.
 - Hele historien må vare 12–100 sekunder.
 
@@ -47,7 +48,8 @@ La handlingen fortelle mest. Svar bare med JSON.
 | mann | `røyk` | `sek`, `type`: sky, hjerte eller fisk. Røyksignal fra `bål`, stå 42 til venstre for det |
 | ingen | `svar` | som `røyk`, men langt borte |
 | mann | `kast` | `ting` havner i vannet ved båten. Noen kan `ta` den opp igjen |
-| lunde | `stå`, `sove`, `hoppe`, `danse` | `sek` |
+| lunde | `stå`, `sove`, `hoppe`, `danse`, `snuse`, `los` (uler med hodet hevet), `spise` | `sek` |
+| ingen | `løp` | `type`: elg, hjort, rådyr, hare eller alle. Dyr løper forbi i bakgrunnen, og svømmer ved fyret |
 | måke | `kom` | `til` (-60 til 120), eventuelt `ting` den bærer |
 | måke | `dra` | tar med seg det den holder |
 
