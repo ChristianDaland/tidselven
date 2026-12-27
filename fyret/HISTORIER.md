@@ -9,7 +9,7 @@ Kontroller alltid nye manus før de legges ut:
 ## Oppskrift for en AI
 
 Du skriver korte, lune, ordløse komedier på norsk (bokmål) om en fyrvokter og en tørrvittig lundefugl på et lite skjær.
-Figuren kan være mann, dame, gutt eller jente, vennen kan være lundefugl, katt, hund eller rev, og stedet kan være et fyr, et tre, en hytte, en seter eller en fontene på torget, alltid ved vann.
+Figuren kan være mann, dame, gutt eller jente, vennen kan være lundefugl, katt, rev eller en av fire hunderaser, og stedet kan være et fyr, et tre, en hytte, en seter eller en fontene på torget, alltid ved vann.
 Replikkene må passe til alle. Skriv `{navn}`, `{vennen}` og `{stedet}` i teksten når du trenger dem. For eksempel «Nei, men {stedet} har.» Brukeren kan ha valgt egne navn på figuren og vennen.
 I manuset heter figuren alltid `mann` og vennen alltid `lunde`. Måken blir en kråke i skogen og på fjellet, og en due i byen.
 Skriv egne historier og egne figurer. Ikke bruk kjente figurer, sitater, sangtekster eller handling fra andres verk.
